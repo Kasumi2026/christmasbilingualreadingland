@@ -10,7 +10,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-    <style id="custom-uploaded-fonts"></style>
+    <style id="custom-uploaded-fonts">
+        /* 自動優先讀取 GitHub 專案 font/ 資料夾內的注音與英文字體（若無則自動使用 Google 雲端字體） */
+        @font-face {
+            font-family: 'CustomZhFont';
+            src: url('font/Iansui-Bopomofo.ttf') format('truetype');
+            font-display: swap;
+        }
+    </style>
     <style>
         /* 全站原始經典綠色背景與字體設定 */
         body {
@@ -1174,13 +1181,14 @@
 
             if (mode === 'mute') return;
 
+            // 優先使用手動匯入記憶的 BGM，其次直接自動抓取 GitHub 同層級 bgm/ 資料夾的真實音樂檔
             const customUrl = uploadedBgmMap[`bgm_${mode}`];
-            const relativeUrl = `bgm/bgm-${mode}.mp3`;
+            const githubRelativeUrl = `bgm/bgm-${mode}.mp3`;
 
-            bgmAudio.src = customUrl || relativeUrl;
+            bgmAudio.src = customUrl || githubRelativeUrl;
             bgmAudio.volume = bgmVolume;
-            bgmAudio.play().catch(() => {
-                // 若無外部音檔或本機阻擋，自動啟動內建聖誕音樂盒旋律
+            bgmAudio.play().catch((err) => {
+                console.warn(`BGM (${githubRelativeUrl}) 無法直接播放，啟動內建音樂盒備援：`, err);
                 synthStep = 0;
                 playSynthStep(mode);
             });
@@ -1270,18 +1278,25 @@
 
         function loadStoryAudioSource(storyId) {
             stopAllStoryPlayback();
+            // 1. 優先使用本機手動匯入的音檔；2. 否則直接自動抓取 GitHub 同層級 audio/{storyId}.mp3 實體音檔
             const customUrl = uploadedAudioMap[storyId];
-            if (customUrl) {
-                useBuiltInTTS = false;
-                storyAudio.src = customUrl;
-                storyAudio.playbackRate = playbackSpeeds[speedIndex];
-                storyAudio.load();
-            } else {
-                useBuiltInTTS = true;
-                storyAudio.removeAttribute('src');
-            }
+            const githubAudioPath = `audio/${storyId}.mp3`;
+
+            useBuiltInTTS = false;
+            storyAudio.src = customUrl || githubAudioPath;
+            storyAudio.playbackRate = playbackSpeeds[speedIndex];
+            storyAudio.load();
             updatePlayPauseUI(false);
         }
+
+        // 若 GitHub audio/ 資料夾內找不到該音檔，自動無縫退回內建自然語音朗讀備援
+        storyAudio.addEventListener('error', () => {
+            if (!useBuiltInTTS) {
+                console.warn(`找不到實體音檔 (${storyAudio.src})，自動切換為內建自然語音備援。`);
+                useBuiltInTTS = true;
+                updatePlayPauseUI(false);
+            }
+        });
 
         storyAudio.addEventListener('loadedmetadata', () => {
             if (!useBuiltInTTS && storyAudio.duration && !isNaN(storyAudio.duration)) {
@@ -1548,7 +1563,7 @@
                             <h3 class="text-white font-black scalable-card-title leading-snug line-clamp-2 ${fontClass}">${story.title}</h3>
                         </div>
                         <div class="mt-3 flex items-center justify-between text-[11px] text-amber-200/90 font-bold">
-                            <span>${hasCustomAudio ? '🎙️ 專屬音檔就緒' : '🔊 雙語語音朗讀就緒'}</span>
+                            <span>${hasCustomAudio ? '🎙️ 本機自訂音檔就緒' : '🎧 GitHub 雲端音檔就緒'}</span>
                             <span class="group-hover:translate-x-1 transition-transform">➔</span>
                         </div>
                     </button>
