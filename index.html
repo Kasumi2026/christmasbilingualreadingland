@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>竹圍國小雙語聖誕閱讀樂園</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts 雲端雙語兒童字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style id="custom-uploaded-fonts"></style>
+    <style>
+        /* 全站原始經典綠色背景與字體設定 */
+        body {
+            font-family: 'CustomZhFont', 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #0f291e 0%, #163a2a 50%, #0d2118 100%);
+            color: #1f2937;
+            overflow-x: hidden;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        /* 英文模式兒童圓體字型 */
+        .font-en {
+            font-family: 'CustomEnFont', 'Fredoka', 'Comic Sans MS', cursive, sans-serif;
+            letter-spacing: 0.02em;
+        }
+
+        /* 中文模式清晰閱讀字型 */
+        .font-zh {
+            font-family: 'CustomZhFont', 'Noto Sans TC', sans-serif;
+            line-height: 2.0;
+        }
+
+        /* 純白色聖誕雪花飄落動畫 */
+        .snowflake {
+            position: fixed;
+            top: -24px;
+            color: #ffffff;
+            text-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+            pointer-events: none;
+            z-index: 1;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-24px) rotate(0deg); opacity: 0.9; }
+            100% { transform: translateY(105vh) rotate(360deg); opacity: 0.25; }
+        }
+
+        /* 卡片浮動與按壓質感 */
+        .christmas-card {
+            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+        }
+        .christmas-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 20px 35px -5px rgba(251, 191, 36, 0.35);
+        }
+        .christmas-card:active {
+            transform: scale(0.97);
+        }
+
+        /* 逐句同步高亮樣式 */
+        .subtitle-sentence {
+            display: block;
+            padding: 12px 18px;
+            margin-bottom: 10px;
+            border-radius: 16px;
+            border: 2px solid transparent;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+        .subtitle-sentence:hover {
+            background-color: #f3f4f6;
+            border-color: #e5e7eb;
+        }
+        .subtitle-sentence.active {
+            background: linear-gradient(90deg, #fef08a 0%, #fde047 100%);
+            color: #991b1b;
+            border-color: #f59e0b;
+            transform: scale(1.015);
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
+            font-weight: 800;
+        }
+        .subtitle-sentence.passed {
+            color: #4b5563;
+            background-color: #f9fafb;
+        }
+
+        /* 三段式字體大小縮放設定（小=100%標準、中=+20%、大=+50%） */
+        body.font-scale-sm {
+            --story-font-scale: 1;
+        }
+        body.font-scale-md {
+            --story-font-scale: 1.2;
+        }
+        body.font-scale-lg {
+            --story-font-scale: 1.5;
+        }
+
+        .scalable-subtitle-area {
+            font-size: calc(1.25rem * var(--story-font-scale, 1));
+        }
+        @media (min-width: 640px) {
+            .scalable-subtitle-area {
+                font-size: calc(1.5rem * var(--story-font-scale, 1));
+            }
+        }
+
+        .scalable-card-title {
+            font-size: calc(1rem * var(--story-font-scale, 1));
+        }
+        @media (min-width: 640px) {
+            .scalable-card-title {
+                font-size: calc(1.125rem * var(--story-font-scale, 1));
+            }
+        }
+
+        .scalable-player-title {
+            font-size: calc(1.25rem * var(--story-font-scale, 1));
+        }
+        @media (min-width: 640px) {
+            .scalable-player-title {
+                font-size: calc(1.875rem * var(--story-font-scale, 1));
+            }
+        }
+
+        /* 自訂捲軸 */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(185, 28, 28, 0.4);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(185, 28, 28, 0.7);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative pb-28 font-scale-sm">
+
+    <!-- 背景純白飄雪容器 -->
+    <div id="snow-container"></div>
+
+    <!-- 頂部導覽與背景音樂控制列 -->
+    <header class="relative z-20 w-full max-w-6xl mx-auto px-4 pt-4 pb-2 flex flex-col lg:flex-row items-center justify-between gap-3">
+        <!-- 學校與主題標誌 -->
+        <div onclick="showSection('view-home')" class="cursor-pointer flex items-center gap-3 bg-white/10 hover:bg-white/15 transition backdrop-blur-md px-4 py-2 rounded-2xl border border-white/20 shadow-lg w-full lg:w-auto justify-center lg:justify-start">
+            <span class="text-2xl sm:text-3xl">🎄</span>
+            <div>
+                <h1 class="text-white font-bold text-base sm:text-lg tracking-wide">竹圍國小雙語聖誕閱讀樂園</h1>
+                <p class="text-amber-300 text-xs font-en">Zhuwei Elementary School Bilingual Christmas Reading</p>
+            </div>
+        </div>
+
+        <!-- 背景音樂與音量控制區 -->
+        <div class="flex flex-wrap items-center justify-center gap-2 bg-white/15 backdrop-blur-md px-3 py-2 rounded-2xl border border-white/20 shadow-lg w-full lg:w-auto">
+            <span class="text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1">
+                <span>🎵</span> BGM：
+            </span>
+            <div class="flex items-center gap-1 bg-black/25 p-1 rounded-xl">
+                <button onclick="selectBgm('mute')" id="bgm-btn-mute" class="bgm-btn px-2.5 py-1 rounded-lg text-xs font-bold transition bg-red-600 text-white shadow">靜音 Mute</button>
+                <button onclick="selectBgm('happy')" id="bgm-btn-happy" class="bgm-btn px-2.5 py-1 rounded-lg text-xs font-bold transition text-white/85 hover:text-white">開心 Happy</button>
+                <button onclick="selectBgm('cute')" id="bgm-btn-cute" class="bgm-btn px-2.5 py-1 rounded-lg text-xs font-bold transition text-white/85 hover:text-white">可愛 Cute</button>
+                <button onclick="selectBgm('cozy')" id="bgm-btn-cozy" class="bgm-btn px-2.5 py-1 rounded-lg text-xs font-bold transition text-white/85 hover:text-white">舒服 Cozy</button>
+            </div>
+
+            <!-- 雙音量滑桿 -->
+            <div class="flex items-center gap-3 pl-1 border-l border-white/20">
+                <div class="flex items-center gap-1" title="背景音樂音量 / BGM Volume">
+                    <span class="text-xs">🎶</span>
+                    <input type="range" id="bgm-volume" min="0" max="1" step="0.05" value="0.35" oninput="updateBgmVolume(this.value)" class="w-14 sm:w-16 accent-amber-400 cursor-pointer">
+                </div>
+                <div class="flex items-center gap-1" title="故事朗讀音量 / Story Volume">
+                    <span class="text-xs">🔊</span>
+                    <input type="range" id="story-volume" min="0" max="1" step="0.05" value="1" oninput="updateStoryVolume(this.value)" class="w-14 sm:w-16 accent-emerald-400 cursor-pointer">
+                </div>
+            </div>
+
+            <!-- 字體大小切換（小 / 中 +20% / 大 +50%） -->
+            <div class="flex items-center gap-1 pl-1 border-l border-white/20" title="調整字體大小 / Font Size">
+                <span class="text-amber-200 text-xs font-bold hidden sm:inline">字體：</span>
+                <div class="flex items-center gap-0.5 bg-black/25 p-1 rounded-xl">
+                    <button onclick="setFontSizeMode('sm')" data-font-btn="sm" class="font-size-btn px-2 py-1 rounded-lg text-xs font-bold transition bg-amber-400 text-red-950 shadow">小</button>
+                    <button onclick="setFontSizeMode('md')" data-font-btn="md" class="font-size-btn px-2 py-1 rounded-lg text-xs font-bold transition text-white/85 hover:text-white">中</button>
+                    <button onclick="setFontSizeMode('lg')" data-font-btn="lg" class="font-size-btn px-2 py-1 rounded-lg text-xs font-bold transition text-white/85 hover:text-white">大</button>
+                </div>
+            </div>
+
+            <!-- 設定管理按鈕 -->
+            <button onclick="toggleAudioManager()" class="ml-1 bg-amber-400 hover:bg-amber-300 text-red-950 font-black text-xs px-3 py-1.5 rounded-xl shadow transition flex items-center gap-1" title="設定 / Settings">
+                <span>⚙️</span>
+                <span>設定 Settings</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 全域提示訊息條（顯示於畫面下方中間，且不阻擋下方功能按鈕點擊） -->
+    <div id="toast-message" class="fixed bottom-24 sm:bottom-20 left-1/2 -translate-x-1/2 z-50 hidden pointer-events-none bg-gray-900/95 text-white px-5 py-2.5 rounded-2xl shadow-2xl border border-amber-400/60 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all max-w-[90vw] text-center">
+        <span id="toast-icon" class="shrink-0">ℹ️</span>
+        <span id="toast-text">訊息內容</span>
+    </div>
+
+    <!-- 主內容區 -->
+    <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 py-4 flex flex-col justify-center">
+
+        <!-- 頁面 1：首頁兩大主題選擇 -->
+        <section id="view-home" class="w-full py-4">
+            <div class="text-center mb-8">
+                <span class="inline-block bg-red-600/90 text-amber-200 text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full border border-amber-300/40 shadow mb-3">
+                    🎅 Merry Christmas & Happy Reading! 🦌
+                </span>
+                <h2 class="text-3xl sm:text-5xl font-black text-white drop-shadow-lg tracking-wide">
+                    請選擇聖誕閱讀主題
+                </h2>
+                <p class="text-emerald-200 text-sm sm:text-base mt-2 font-en">Choose a Christmas Reading Theme to Start</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-4xl mx-auto">
+                <!-- 主題 1：聖誕節冷知識 -->
+                <button onclick="selectCategory('trivia')" class="christmas-card group relative overflow-hidden bg-gradient-to-br from-red-600 via-red-700 to-rose-900 rounded-3xl p-6 sm:p-8 text-left border-4 border-amber-300/80 flex flex-col justify-between min-h-[260px]">
+                    <div class="absolute -right-6 -bottom-6 text-9xl opacity-20 group-hover:scale-110 transition-transform">🎅</div>
+                    <div>
+                        <div class="inline-flex items-center gap-2 bg-amber-400 text-red-950 font-black text-xs sm:text-sm px-3.5 py-1 rounded-full mb-4 shadow">
+                            <span>✨ 8 個趣味秘密</span>
+                        </div>
+                        <h3 class="text-2xl sm:text-4xl font-black text-white mb-2 drop-shadow">聖誕節冷知識</h3>
+                        <p class="text-amber-200 text-lg sm:text-xl font-bold font-en">Christmas Trivia</p>
+                    </div>
+                    <div class="mt-6 flex items-center justify-between text-white/90 text-sm font-bold bg-black/20 px-4 py-2.5 rounded-2xl">
+                        <span>點擊進入選擇語言 (英語 / 國語)</span>
+                        <span class="text-xl group-hover:translate-x-1 transition-transform">➔</span>
+                    </div>
+                </button>
+
+                <!-- 主題 2：聖誕節文化護照 -->
+                <button onclick="selectCategory('passport')" class="christmas-card group relative overflow-hidden bg-gradient-to-br from-emerald-600 via-teal-700 to-emerald-950 rounded-3xl p-6 sm:p-8 text-left border-4 border-amber-300/80 flex flex-col justify-between min-h-[260px]">
+                    <div class="absolute -right-6 -bottom-6 text-9xl opacity-20 group-hover:scale-110 transition-transform">🌍</div>
+                    <div>
+                        <div class="inline-flex items-center gap-2 bg-amber-400 text-emerald-950 font-black text-xs sm:text-sm px-3.5 py-1 rounded-full mb-4 shadow">
+                            <span>✈️ 8 個國家習俗</span>
+                        </div>
+                        <h3 class="text-2xl sm:text-4xl font-black text-white mb-2 drop-shadow">聖誕節文化護照</h3>
+                        <p class="text-amber-200 text-lg sm:text-xl font-bold font-en">Christmas Cultural Passport</p>
+                    </div>
+                    <div class="mt-6 flex items-center justify-between text-white/90 text-sm font-bold bg-black/20 px-4 py-2.5 rounded-2xl">
+                        <span>點擊進入選擇語言 (英語 / 國語)</span>
+                        <span class="text-xl group-hover:translate-x-1 transition-transform">➔</span>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- 頁面 2：語言選擇頁（英語 / 國語） -->
+        <section id="view-language" class="hidden w-full py-4">
+            <div class="text-center mb-8">
+                <div id="lang-category-badge" class="inline-block bg-amber-400 text-red-950 font-black text-sm px-4 py-1.5 rounded-full shadow mb-3">
+                    聖誕節冷知識
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-black text-white drop-shadow-lg">
+                    請選擇閱讀與聆聽語言
+                </h2>
+                <p class="text-emerald-200 text-sm sm:text-base mt-1 font-en">Select Language Mode</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-3xl mx-auto">
+                <!-- 英語模式 -->
+                <button onclick="selectLanguage('en')" class="christmas-card group bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 rounded-3xl p-8 text-center border-4 border-white shadow-xl flex flex-col items-center justify-center min-h-[240px]">
+                    <span class="text-6xl mb-4 group-hover:scale-110 transition-transform">🔤</span>
+                    <h3 class="text-3xl sm:text-4xl font-black text-red-950 font-en mb-1">English Mode</h3>
+                    <p class="text-red-900 font-bold text-lg">英語故事與語音朗讀</p>
+                </button>
+
+                <!-- 國語模式 -->
+                <button onclick="selectLanguage('zh')" class="christmas-card group bg-gradient-to-br from-rose-500 via-red-600 to-red-800 rounded-3xl p-8 text-center border-4 border-amber-300 shadow-xl flex flex-col items-center justify-center min-h-[240px]">
+                    <span class="text-6xl mb-4 group-hover:scale-110 transition-transform">📖</span>
+                    <h3 class="text-3xl sm:text-4xl font-black text-white mb-1">國語閱讀模式</h3>
+                    <p class="text-amber-200 font-bold text-lg">國語故事與語音朗讀</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- 頁面 3：上 4 下 4 錯開卡片列表頁 -->
+        <section id="view-grid" class="hidden w-full py-2">
+            <div class="text-center mb-6">
+                <h2 id="grid-header-title" class="text-2xl sm:text-4xl font-black text-white drop-shadow-lg">
+                    聖誕節冷知識 - 國語
+                </h2>
+                <p id="grid-header-subtitle" class="text-amber-300 text-sm sm:text-base mt-1">
+                    請點擊任一張聖誕卡片開始閱讀與聽故事
+                </p>
+            </div>
+
+            <!-- 上4下4 錯開排列網格 -->
+            <div id="cards-grid-container" class="space-y-4 sm:space-y-6 max-w-6xl mx-auto">
+                <!-- 由 JS 動態生成上排 4 張 + 下排 4 張錯開卡片 -->
+            </div>
+        </section>
+
+        <!-- 頁面 4：故事閱讀與逐句同步播放器 -->
+        <section id="view-player" class="hidden w-full max-w-4xl mx-auto py-2">
+            <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border-4 border-amber-400 overflow-hidden">
+                <!-- 故事標題頂部橫幅 -->
+                <div class="bg-gradient-to-r from-red-700 via-red-600 to-amber-600 px-6 py-5 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-4 text-center sm:text-left">
+                        <span id="player-icon" class="text-5xl bg-white/20 p-3 rounded-2xl shadow-inner">🎅</span>
+                        <div>
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
+                                <span id="player-badge" class="bg-amber-300 text-red-950 text-xs font-black px-3 py-0.5 rounded-full">
+                                    冷知識 #1
+                                </span>
+                                <span id="playback-status-tag" class="bg-black/30 text-amber-200 text-xs font-bold px-3 py-0.5 rounded-full">
+                                    朗讀就緒
+                                </span>
+                            </div>
+                            <h2 id="player-title" class="scalable-player-title font-black tracking-wide drop-shadow">
+                                故事標題
+                            </h2>
+                        </div>
+                    </div>
+
+                    <!-- 微調字幕按鈕 -->
+                    <button onclick="toggleSubtitleEditor()" class="bg-white/20 hover:bg-white/30 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl border border-white/30 transition flex items-center gap-1.5 shrink-0">
+                        <span>✏️</span> 微調字幕 Edit
+                    </button>
+                </div>
+
+                <!-- 字幕編輯器面板（預設隱藏） -->
+                <div id="subtitle-editor-box" class="hidden bg-amber-50 border-b-2 border-amber-200 p-4 sm:p-6 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-black text-red-900">✏️ 即時修改本篇故事標題與內容：</span>
+                        <button onclick="toggleSubtitleEditor()" class="text-gray-500 hover:text-gray-800 text-sm font-bold">✕ 關閉</button>
+                    </div>
+                    <div>
+                        <label for="subtitle-editor-title" class="block text-xs font-black text-red-900 mb-1">📌 故事標題：</label>
+                        <input type="text" id="subtitle-editor-title" class="w-full p-2.5 rounded-xl border-2 border-amber-300 focus:border-red-500 focus:outline-none text-base font-bold text-gray-800 bg-white">
+                    </div>
+                    <div>
+                        <label for="subtitle-editor-textarea" class="block text-xs font-black text-red-900 mb-1">📖 故事內文（每行或每個句號/問號/驚嘆號會自動分段為逐句字幕）：</label>
+                        <textarea id="subtitle-editor-textarea" rows="5" class="w-full p-3 rounded-2xl border-2 border-amber-300 focus:border-red-500 focus:outline-none text-base text-gray-800 leading-relaxed bg-white"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="saveEditedSubtitles()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-5 py-2 rounded-xl shadow transition">
+                            ✅ 套用並永久儲存修改
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 進度條與時間顯示（含播放器內字體快速切換） -->
+                <div class="bg-gray-100 px-4 sm:px-6 py-3 border-b border-gray-200 flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-3 flex-1 min-w-[200px]">
+                        <span id="time-current" class="text-xs font-mono font-bold text-gray-600 w-10 text-right">00:00</span>
+                        <input type="range" id="audio-progress-bar" min="0" max="100" value="0" step="0.1" oninput="seekAudio(this.value)" class="flex-1 h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer accent-red-600">
+                        <span id="time-duration" class="text-xs font-mono font-bold text-gray-600 w-10">00:00</span>
+                    </div>
+                    <div class="flex items-center gap-1 bg-white px-2 py-1 rounded-xl border border-gray-300 shadow-sm shrink-0">
+                        <span class="text-xs font-black text-gray-600 px-1">🔤 字體</span>
+                        <button onclick="setFontSizeMode('sm')" data-font-btn="sm" class="font-size-btn px-2 py-0.5 rounded-lg text-xs font-black transition bg-red-600 text-white">小</button>
+                        <button onclick="setFontSizeMode('md')" data-font-btn="md" class="font-size-btn px-2 py-0.5 rounded-lg text-xs font-black transition text-gray-700 hover:bg-gray-200">中</button>
+                        <button onclick="setFontSizeMode('lg')" data-font-btn="lg" class="font-size-btn px-2 py-0.5 rounded-lg text-xs font-black transition text-gray-700 hover:bg-gray-200">大</button>
+                    </div>
+                </div>
+
+                <!-- 逐句同步字幕捲動區 -->
+                <div id="subtitle-container" class="p-5 sm:p-8 max-h-[52vh] overflow-y-auto custom-scrollbar scalable-subtitle-area text-gray-800">
+                    <!-- 由 JS 動態填入逐句字幕 -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 左下角固定懸浮：回上一頁按鈕 -->
+    <button id="floating-back-btn" onclick="goBack()" class="hidden fixed bottom-20 sm:bottom-5 left-4 z-40 bg-white/95 hover:bg-amber-300 text-red-900 font-black text-sm sm:text-base px-4 py-3 rounded-2xl shadow-2xl border-2 border-red-700 flex items-center gap-2 transition transform hover:scale-105 active:scale-95">
+        <span class="text-lg">⬅️</span>
+        <span>回上一頁 Back</span>
+    </button>
+
+    <!-- 底部固定懸浮：多彩播放控制列（僅在播放器頁面顯示） -->
+    <div id="floating-player-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 sm:left-auto sm:right-6 sm:translate-x-0 z-40 bg-gray-900/95 backdrop-blur-md text-white px-4 py-2.5 rounded-3xl shadow-2xl border-2 border-amber-400 flex items-center gap-2 sm:gap-3 w-[94%] sm:w-auto justify-between sm:justify-center">
+        <!-- 播放 / 暫停主按鈕（紅色） -->
+        <button id="btn-play-pause" onclick="togglePlayPause()" class="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-black text-sm sm:text-base px-4 py-2.5 rounded-2xl shadow-lg flex items-center gap-2 transition transform active:scale-95">
+            <span id="play-icon" class="text-lg">▶️</span>
+            <span id="play-text">播放 Play</span>
+        </button>
+
+        <!-- 重󠇡頭播放（天藍色，使用破音字選擇器重󠇡讓注音字體正確顯示ㄔㄨㄥˊ） -->
+        <button onclick="restartAudio()" class="bg-sky-600/85 hover:bg-sky-500 text-white font-bold text-xs sm:text-sm px-3 py-2.5 rounded-2xl transition flex items-center gap-1" title="重󠇡頭播放 / Restart">
+            <span>🔄</span>
+            <span class="hidden md:inline">重&#xE01E1;頭 Restart</span>
+        </button>
+
+        <!-- 語速切換（金黃色） -->
+        <button id="btn-speed" onclick="cyclePlaybackSpeed()" class="bg-amber-400/25 hover:bg-amber-400/35 text-amber-300 font-mono font-bold text-xs sm:text-sm px-3 py-2.5 rounded-2xl border border-amber-400/50 transition" title="切換朗讀語速 / Speed">
+            1.0x
+        </button>
+
+        <!-- 選用：替換自訂錄音檔（翠綠色） -->
+        <label class="bg-emerald-600/90 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm px-3 py-2.5 rounded-2xl cursor-pointer transition flex items-center gap-1" title="上傳自訂音檔 / Custom Audio">
+            <span>🎙️</span>
+            <span class="hidden md:inline">音檔 Audio</span>
+            <input type="file" accept="audio/*" onchange="handleSingleStoryUpload(event)" class="hidden">
+        </label>
+    </div>
+
+    <!-- 設定管理中心彈窗 -->
+    <div id="audio-manager-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border-4 border-amber-400 overflow-hidden">
+            <div class="bg-red-700 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="text-xl font-black flex items-center gap-2">
+                    <span>⚙️</span> 設定 Settings
+                </h3>
+                <button onclick="toggleAudioManager()" class="bg-white/20 hover:bg-white/30 px-3 py-1 rounded-xl font-bold text-sm">✕ 關閉</button>
+            </div>
+
+            <div class="p-6 overflow-y-auto custom-scrollbar space-y-5">
+                <!-- 運作說明 -->
+                <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 text-sm text-gray-800 space-y-1.5">
+                    <p class="font-black text-emerald-950">🎄 一鍵匯入資料夾 / 批量上傳 / 故事 JSON 備份管理：</p>
+                    <p>• <b>一鍵匯入整個專案資料夾</b>：直接選取您的專案資料夾，自動讀取裡面的 <code class="bg-emerald-100 px-1 rounded">audio/</code> 故事音檔、<code class="bg-emerald-100 px-1 rounded">bgm/</code> 背景音樂、<code class="bg-emerald-100 px-1 rounded">font/</code> 字體與 <code class="bg-emerald-100 px-1 rounded">.json</code> 備份檔，並永久記憶！</p>
+                    <p>• <b>觸屏或平板多選上傳</b>：可使用「批量上傳檔案」同時框選多個音檔、音樂、字體或 JSON 備份檔。</p>
+                </div>
+
+                <!-- 1. 一鍵匯入資料夾 與 批量上傳檔案 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm p-4 rounded-2xl cursor-pointer text-center shadow-md transition flex flex-col items-center justify-center gap-1">
+                        <span class="text-2xl">📁</span>
+                        <span>一鍵匯入整個專案資料夾</span>
+                        <span class="text-xs font-normal text-emerald-100">自動抓取資料夾內音檔、音樂、字體與 JSON 備份</span>
+                        <input type="file" webkitdirectory directory multiple onchange="handleFolderOrBatchUpload(event)" class="hidden">
+                    </label>
+
+                    <label class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm p-4 rounded-2xl cursor-pointer text-center shadow-md transition flex flex-col items-center justify-center gap-1">
+                        <span class="text-2xl">📂</span>
+                        <span>批量上傳多個檔案（觸屏推薦）</span>
+                        <span class="text-xs font-normal text-blue-100">可同時多選 .mp3 / .m4a / .ttf / .json 檔</span>
+                        <input type="file" accept="audio/*,.json,.ttf,.otf,.woff,.woff2" multiple onchange="handleFolderOrBatchUpload(event)" class="hidden">
+                    </label>
+                </div>
+
+                <!-- 2. 故事 JSON 備份檔上傳與匯出區塊 -->
+                <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <p class="font-black text-red-950 text-sm">🛡️ 故事 JSON 備份檔管理（文字與標題備份）：</p>
+                            <p class="text-xs text-gray-600">可隨時匯出 <code class="bg-amber-100 px-1 rounded">zhuwei_stories_backup.json</code> 保存修改，或上傳備份檔一鍵還原。</p>
+                        </div>
+                        <button onclick="resetToBuiltInStories()" class="text-xs font-bold text-rose-700 hover:text-rose-900 underline shrink-0 text-left sm:text-right">
+                            🔄 恢復內建預設 32 篇故事
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                        <label class="bg-amber-400 hover:bg-amber-300 text-red-950 font-black text-xs sm:text-sm px-4 py-3 rounded-xl shadow cursor-pointer transition flex items-center justify-center gap-2">
+                            <span>📥</span> 上傳（還原）故事 JSON 備份檔
+                            <input type="file" accept=".json,.html,.htm" onchange="importStoriesFromOldFile(event)" class="hidden">
+                        </label>
+                        <button onclick="exportStoriesJson()" class="bg-rose-600 hover:bg-rose-700 text-white font-black text-xs sm:text-sm px-4 py-3 rounded-xl shadow transition flex items-center justify-center gap-2">
+                            <span>📤</span> 匯出故事 JSON 備份檔 (.json)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. 媒體與字體記憶狀態摘要 -->
+                <div id="media-summary-badges" class="flex flex-wrap gap-2 text-xs font-bold">
+                    <!-- 由 JS 動態顯示已記憶的故事音檔數、BGM 數與字體數 -->
+                </div>
+
+                <!-- 4. 32 篇音訊狀態總覽 -->
+                <div>
+                    <h4 class="font-black text-gray-800 mb-2">📋 32 篇雙語故事與音訊狀態：</h4>
+                    <div id="audio-status-list" class="space-y-2 text-xs">
+                        <!-- 由 JS 動態生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 內建完整 32 篇雙語故事資料庫
+        // ==========================================
+        const DEFAULT_STORIES_DATA = {
+            trivia: {
+                zh: [
+                    {
+                        id: 'trivia_zh_1',
+                        icon: '🎅',
+                        title: '聖誕老公公的由來',
+                        content: '小朋友，你知道聖誕老公公是怎麼來的嗎？\n很久以前，在公元四世紀，有一位「兒童守護神」聖尼古拉斯。當時有個貧窮的家庭，三個女兒因為沒錢準備結婚用的嫁妝，遲遲無法出嫁。\n聖尼古拉斯很想幫忙，卻怕直接送錢會讓他們不好意思。於是，他在平安夜悄悄把金幣丟進煙囪，金幣剛好掉進壁爐旁晾乾的長襪裡！這就是掛聖誕襪的由來。\n後來，大家把十二月六日訂為他的紀念日。荷蘭人在這天會模仿他送禮物，並稱他為「Sinterklaas」。這個名字傳到英語國家後，就變成了「Santa Claus」，也就是現在的聖誕老公公喔！'
+                    },
+                    {
+                        id: 'trivia_zh_2',
+                        icon: '🦌',
+                        title: '紅鼻子馴鹿魯道夫的故事',
+                        content: '小朋友，你知道聖誕老公公的飛天雪橇，是由幾隻馴鹿拉動的嗎？答案是九隻喔！\n牠們每一隻都有特別的名字，分別是：猛衝者 Dasher、彗星 Comet、丘比特 Cupid、舞蹈家 Dancer、跳躍者 Prancer、雌狐 Vixen、雷 Donner、閃電 Blitzen，以及最有名的魯道夫 Rudolph。\n魯道夫是帶領大家的領頭鹿，牠有一個會發光的紅鼻子。每當平安夜遇上大風雪或黑夜時，紅鼻子就會像燈塔一樣閃閃發亮，為夥伴們指引前方的方向，帶著聖誕老公公飛向全世界，把禮物送到每個乖孩子手中！'
+                    },
+                    {
+                        id: 'trivia_zh_3',
+                        icon: '🎀',
+                        title: '帶來祝福的聖誕植物：槲寄生',
+                        content: '小朋友，你知道聖誕節常見的綠色植物「槲寄生」，背後其實藏著一個溫暖的神話故事嗎？\n在北歐神話裡，邪惡之神用槲寄生樹枝做成箭，射中了愛與美麗女神 Frigg 心愛的兒子，讓他失去了生命。女神傷心欲絕地大哭，眼淚滴在槲寄生上，竟把紅色的果實變成了白色！就在這時，她的兒子竟然奇蹟般地復活了！\n女神高興極了，從此不再怨恨槲寄生，還開心地親吻每一位走過槲寄生下的人。故事流傳至今，便成了歐洲「在槲寄生下親吻」（Kiss under the mistletoe）的浪漫習俗，象徵著滿滿的愛與祝福喔！'
+                    },
+                    {
+                        id: 'trivia_zh_4',
+                        icon: '🎄',
+                        title: '聖誕樹的起源',
+                        content: '小朋友，每到聖誕節，大家是不是都會看到閃閃發亮的聖誕樹呢？你知道這個溫馨的習俗是怎麼來的嗎？\n傳說在十六世紀的德國，有位宗教改革家馬丁·路德，某天夜晚在戶外散步時，抬頭看見滿天星光穿過杉樹的針葉，一閃一閃地非常美麗！他好想把這片夢幻的美景帶回家分享給親愛的孩子們看，於是砍下了一棵小杉樹，還在樹枝上小心翼翼地點起一根根小蠟燭，模仿夜空中星星閃耀的美麗光芒。\n這個充滿愛與創意的點子，後來隨著德國人傳遍了全世界。現在大家每年都會在樹上掛滿亮晶晶的彩燈與裝飾品，這就是聖誕樹的由來喔！'
+                    },
+                    {
+                        id: 'trivia_zh_5',
+                        icon: '🎨',
+                        title: '聖誕節的代表色',
+                        content: '小朋友，每到十二月聖誕節，街上的聖誕樹與裝飾總會出現紅、金、綠三種繽紛的顏色，你知道它們各自代表什麼特別的意義嗎？\n其實，這些美麗的色彩都源自於聖誕節的宗教儀式喔！「紅色」象徵耶穌基督流下的鮮血，代表祂對世人無私的愛與奉獻；「金色」代表東方三王獻給小耶穌的珍貴禮物之一——黃金，象徵閃耀的光明與尊貴；而「綠色」則像寒冷冬天裡依然翠綠的常青樹，代表著「永生」與無限的希望。\n下次看到這三種顏色時，別忘了它們不僅漂亮，還藏著這麼多溫暖的祝福與故事喔！'
+                    },
+                    {
+                        id: 'trivia_zh_6',
+                        icon: '📅',
+                        title: '聖誕倒數月曆的起源',
+                        content: '小朋友，你玩過每天打開一格小驚喜的「聖誕倒數月曆」嗎？\n這個有趣的習俗起源於十九世紀的德國。當時人們為了迎接聖誕節前的「將臨期」，會在門上用粉筆畫二十四條線，每天擦掉一條；或是點燃蠟燭、每天掛一張聖經圖片，陪孩子一起倒數日子。\n後來，德國人朗格（Gerhard Lang）想起小時候媽媽用二十四塊餅乾做的倒數紙板，便在1908年印製了第一款倒數月曆，讓孩子每天讀一首詩並著色。到了1920年代，他更設計出可以打開的小窗戶，並在裡面放入甜蜜的巧克力，成為大家最喜愛的聖誕禮物喔！'
+                    },
+                    {
+                        id: 'trivia_zh_7',
+                        icon: '🍗',
+                        title: '烤火雞配甜甜果醬：聖誕大餐的秘密',
+                        content: '小朋友，你知道歐美國家在聖誕節這天，全家人會聚在一起吃什麼美食嗎？\n聖誕大餐叫作「Christmas Feast」或「Christmas Dinner」，這裡的 Dinner 並不是指晚餐，而是代表節日裡「最重要的一餐」喔！\n雖然各國的菜色不太一樣，但餐桌上共通的主角就是香噴噴的「烤火雞」（roast turkey）！旁邊通常還會搭配酸甜的「蔓越莓醬」（cranberry sauce）、濃郁的「肉汁」（gravy），以及「鹽煮馬鈴薯或馬鈴薯泥」（boiled/mashed potatoes），真是豐盛又美味呢！'
+                    },
+                    {
+                        id: 'trivia_zh_8',
+                        icon: '✉️',
+                        title: '大聲喊出快樂咒語：Merry Christmas！',
+                        content: '小朋友，每到聖誕節，大家都會開心地互相祝福「Merry Christmas」，你知道這句話是怎麼流行起來的嗎？\n其實，「Merry」在古英語裡就是「快樂、愉快」的意思。1843年，作家狄更斯在知名小說《聖誕頌歌》中寫下了「Merry Christmas」這句祝福語。\n當時的商人腦筋動得很快，立刻推出印有這句話的聖誕卡，結果大受歡迎，引發一陣搶購熱潮！從此以後，這句話就隨著聖誕卡傳遍了全世界。不過在英國等地方，大家也常常會說「Happy Christmas」喔！'
+                    }
+                ],
+                en: [
+                    {
+                        id: 'trivia_en_1',
+                        icon: '🎅',
+                        title: 'Where Did Santa Claus Come From?',
+                        content: 'Do you know where Santa Claus came from?\nLong ago, a kind man named Saint Nicholas loved helping children. One Christmas Eve, he wanted to help a poor family. He quietly dropped gold coins down their chimney, and they fell right into their socks! That is why we hang Christmas stockings today.\nLater on, Dutch people gave gifts to honor him and called him "Sinterklaas." As that name traveled to English-speaking countries, it became "Santa Claus"!'
+                    },
+                    {
+                        id: 'trivia_en_2',
+                        icon: '🦌',
+                        title: 'Rudolph the Red-Nosed Reindeer',
+                        content: 'Do you know how many reindeer pull Santa’s flying sleigh? There are nine!\nEach one has a special name: Dasher, Comet, Cupid, Dancer, Prancer, Vixen, Donner, Blitzen, and the most famous leader of all—Rudolph!\nRudolph has a shiny red nose that glows. On dark, snowy Christmas Eves, his nose shines like a bright lighthouse, lighting the way so Santa can deliver gifts to good kids all around the world!'
+                    },
+                    {
+                        id: 'trivia_en_3',
+                        icon: '🎀',
+                        title: 'The Magical Story Behind Christmas Mistletoe',
+                        content: 'Have you ever spotted a bunch of green mistletoe hanging up at Christmas? Believe it or not, this little plant has a heartwarming myth behind it!\nLong ago, in old Norse legends, an evil god made an arrow out of a mistletoe branch and used it to strike the beloved son of Frigg, the goddess of love and beauty. As she cried, her tears fell onto the mistletoe and magically turned its red berries white. Just then, a miracle happened—her son came back to life!\nOverjoyed, Frigg happily kissed everyone who walked underneath it, starting the sweet tradition of "kissing under the mistletoe"!'
+                    },
+                    {
+                        id: 'trivia_en_4',
+                        icon: '🎄',
+                        title: 'The Sparkling Story of the Christmas Tree',
+                        content: 'Have you ever wondered how the cozy Christmas tree tradition got its start?\nWay back in 16th-century Germany, a man named Martin Luther was taking an evening walk. Looking up, he saw bright starlight twinkling through the needles of an evergreen fir tree. It looked so magical! Wanting to share this dreamy sight with his kids, he brought a small tree home and carefully lit tiny candles on its branches to look just like stars in the night sky.\nThis creative idea soon traveled with German families around the world. Today, we decorate trees with colorful lights and shiny ornaments every year to keep the magic alive!'
+                    },
+                    {
+                        id: 'trivia_en_5',
+                        icon: '🎨',
+                        title: 'The Secret Meanings of Christmas Colors',
+                        content: 'Every December, bright red, gold, and green decorations pop up everywhere! Do you know what these three festive colors stand for?\nRed reminds people of the blood of Jesus, symbolizing his deep love and selfless giving for the world. Gold stands for one of the royal gifts brought by the Three Wise Men, representing shining light. And green is just like the evergreen trees that stay fresh all through the freezing winter, symbolizing everlasting life and endless hope!'
+                    },
+                    {
+                        id: 'trivia_en_6',
+                        icon: '📅',
+                        title: 'The Sweet Story Behind the Advent Calendar',
+                        content: 'Have you ever opened a tiny door on an Advent calendar to find a fun surprise inside?\nThis fun tradition began in 19th-century Germany, where families counted down to Christmas by wiping away twenty-four chalk lines on a door or lighting candles each day.\nLater on, a man named Gerhard Lang remembered a countdown board his mom made with twenty-four cookies! Inspired by this sweet memory, he printed the first Advent calendar and soon added little windows filled with yummy chocolates—creating a favorite Christmas treat!'
+                    },
+                    {
+                        id: 'trivia_en_7',
+                        icon: '🍗',
+                        title: 'Roast Turkey & Sweet Sauce: Christmas Feast!',
+                        content: 'What yummy dishes do families enjoy together on Christmas Day?\nThis big holiday meal is called a "Christmas Feast" or "Christmas Dinner." Here, "dinner" does not just mean eating at night—it means the biggest, most important meal of the celebration!\nAcross many countries, the star of the table is a golden roast turkey, served alongside sweet cranberry sauce, rich gravy, and warm boiled or mashed potatoes. Delicious!'
+                    },
+                    {
+                        id: 'trivia_en_8',
+                        icon: '✉️',
+                        title: 'Why Do We Say "Merry Christmas"?',
+                        content: 'Have you ever wondered how the cheerful greeting "Merry Christmas" became so popular?\nIn old English, the word "merry" simply meant "happy" and "jolly." Back in 1843, a famous writer named Charles Dickens used this warm phrase in his beloved book, A Christmas Carol.\nClever shopkeepers quickly caught on and printed the very first Christmas cards with those exact words! Everyone rushed to buy them, and the phrase soon traveled around the world. In places like the UK, people also love to say "Happy Christmas!"'
+                    }
+                ]
+            },
+            passport: {
+                zh: [
+                    {
+                        id: 'pass_zh_1',
+                        icon: '🇯🇵',
+                        title: '日本的聖誕節美食：肯德基炸雞',
+                        content: '小朋友，歐美國家在聖誕節會吃烤火雞，但你知道在日本，大家聖誕節最愛吃的美食竟然是「肯德基炸雞」嗎？\n這個有趣的習俗起源於 1974 年的一場行銷活動。當時許多住在日本的外國人因為買不到傳統的聖誕火雞大餐，只好改用炸雞來替代。肯德基看準這個機會，推出了「聖誕節就要吃肯德基」的廣告，沒想到大受歡迎！\n從此以後，在聖誕節全家一起享用香噴噴的炸雞桶，就演變成日本人聖誕節不可或缺的必吃美食喔！'
+                    },
+                    {
+                        id: 'pass_zh_2',
+                        icon: '🇫🇷',
+                        title: '壁爐木頭變甜點！法國聖誕樹幹蛋糕',
+                        content: '小朋友，你知道法國人在聖誕節時，一定要品嚐一種長得像木頭的「樹幹蛋糕」嗎？\n其實，這源自法國一個非常古老的習俗喔！以前在聖誕節前夕，每個家庭都會特別準備一截粗大的木材放進壁爐裡慢慢燃燒，大家相信木材燒得越久越好，能祈求來年順利又豐收。在製酒業發達的地區，人們甚至會在木材上澆一點葡萄酒，祝福葡萄能夠大豐收呢！\n後來，隨著現代生活習慣改變，家裡不再設置壁爐了。為了保留這份美好的傳統，師傅便做出造型逼真的「樹幹蛋糕」，讓大家把好運通通吃進肚子裡！'
+                    },
+                    {
+                        id: 'pass_zh_3',
+                        icon: '🇨🇦',
+                        title: '寄一封信到北極吧！加拿大的聖誕小郵局',
+                        content: '小朋友，你想把自己的心願寫成一封信，寄給遠在北極的聖誕老公公嗎？在加拿大，這是一件既浪漫又真實的快樂事情喔！\n每到聖誕節前夕，加拿大的小朋友都會把自己的願望、畫作或悄悄話寫在信紙上，寄到聖誕老公公專屬的郵遞區號「North Pole H0H 0H0」，聽起來是不是就像聖誕老公公開心的笑聲「Ho Ho Ho」呢？\n最棒的是，許多熱心的志工和郵局工作人員會幫忙拆信、寫信，並在十二月十六日前寄出免費的回信，讓每個寫信的小朋友都能收到滿滿的溫暖與驚喜喔！'
+                    },
+                    {
+                        id: 'pass_zh_4',
+                        icon: '🇩🇪',
+                        title: '金髮天使送禮與熱鬧聖誕市集！',
+                        content: '小朋友，你知道在德國，聖誕夜送禮物的竟然不是聖誕老公公嗎？\n在德國的新教傳統裡，聖誕夜是由身穿白衣、擁有漂亮金色頭髮的「金髮天使」來送禮物喔！而且，德國還是熱鬧「聖誕市集」的發源地呢！一到冬天，廣場上就會擺滿可愛的小木屋，賣著漂亮的耶誕裝飾、玩具和香甜點心，氣氛超級歡樂。\n市集裡最受大人歡迎的飲品，就是加入香料與水果一起煮的「熱紅酒」（Glühwein），喝起來暖呼呼的，能趕走冬天的寒冷；小朋友則可以吃甜甜的點心、逛市集，開心迎接聖誕節喔！'
+                    },
+                    {
+                        id: 'pass_zh_5',
+                        icon: '❄️',
+                        title: '十三位怪怪小伙下山啦！冰島的神奇聖誕節',
+                        content: '小朋友，你知道冰島的聖誕節竟然長達二十六天嗎？從十二月十二日一直到一月六日，整整快一個月都超熱鬧！\n在這段神奇的日子裡，會有十三個造型怪異又愛惡作劇的「尤爾小伙」（Yule Lads）輪流從山上走下來拜訪大家。如果你是聽話懂事的乖小孩，晚上睡覺時就會開心地收到甜甜的糖果；但要是太調皮、不乖乖聽話，鞋子裡可會出現一顆「爛馬鈴薯」當作小提醒喔！\n想要收到糖果還是爛馬鈴薯呢？趕快乖乖表現，一起迎接冰島有趣的聖誕節吧！'
+                    },
+                    {
+                        id: 'pass_zh_6',
+                        icon: '🇬🇧',
+                        title: '槲寄生下的幸福約定與冬日蛋奶酒',
+                        content: '小朋友，你知道英國人在過聖誕節時，有哪些有趣又溫暖的傳統習俗嗎？\n在英國，大家喜歡在屋子裡掛一串綠色的「槲寄生」。人們相信只要站在槲寄生下輕輕親吻，就能獲得滿滿的幸福與好運喔！\n此外，在冷颼颼的冬天裡，英國人還會喝一種特別的傳統飲品，叫作「蛋奶酒」（Eggnog）。它是用牛奶、奶油和雞蛋調出來的香濃飲品，傳統上還會加一點基酒提味（不過小朋友喝無酒精版本才健康喔！），喝起來甜甜又暖暖的，非常適合在聖誕節和家人一起分享呢！'
+                    },
+                    {
+                        id: 'pass_zh_7',
+                        icon: '🏄',
+                        title: '穿短袖去海灘！澳洲六隻白袋鼠拉雪橇',
+                        content: '小朋友，當我們在冷颼颼的冬天穿厚外套過聖誕節時，澳洲卻是熱烘烘的夏天喔！\n因為澳洲位在南半球，十二月正是陽光燦爛的炎熱夏天。當地的大小朋友會穿上輕便的短袖與夾腳拖，跑到海灘開派對、玩水踏浪，還會和家人一起在海邊烤肉，氣氛超歡樂！\n更神奇的是，據說澳洲的聖誕老公公不是坐馴鹿雪橇，而是搭乘由「六隻白色公袋鼠」拉的雪橇來送禮物！跳跳跳地穿過陽光沙灘，是不是既酷炫又可愛呢？'
+                    },
+                    {
+                        id: 'pass_zh_8',
+                        icon: '🕸️',
+                        title: '烏克蘭：聖誕樹上的亮晶晶蜘蛛網！',
+                        content: '小朋友，如果聖誕樹上掛滿亮晶晶的「蜘蛛網」，你會不會嚇一跳呢？在烏克蘭，這可是超特別又受歡迎的聖誕節傳統喔！\n這個習俗來自一個溫馨的傳說：很久以前，有一個貧窮的單親家庭連買聖誕樹裝飾的錢都沒有，屋子裡的小蜘蛛知道了，便悄悄在樹上織出漂亮的網。當清晨的第一道陽光照進來時，蜘蛛網竟然變成了閃閃發光的銀線與金線，讓全家人都驚喜萬分！\n從此以後，烏克蘭人會在聖誕樹上掛蜘蛛網飾品，相信這能為新的一年帶來滿滿的好運喔！'
+                    }
+                ],
+                en: [
+                    {
+                        id: 'pass_en_1',
+                        icon: '🇯🇵',
+                        title: 'Why Does Japan Eat KFC for Christmas?',
+                        content: 'Most families dig into a roast turkey on Christmas, right? Well, in Japan, people line up for buckets of crispy KFC! How did this tasty tradition get its start?\nBack in 1974, people from other countries living in Japan missed their holiday turkey, so they grabbed fried chicken instead. KFC had a bright idea and ran an ad that said, "Kentucky for Christmas!" It took off right away, turning fried chicken into Japan’s ultimate holiday feast!'
+                    },
+                    {
+                        id: 'pass_en_2',
+                        icon: '🇫🇷',
+                        title: 'Why Do People in France Eat a "Log" for Christmas?',
+                        content: 'In France, families wrap up Christmas dinner with a sweet treat shaped just like a tree trunk—a Yule log cake! How did a piece of wood inspire a dessert?\nWay back when, French families burned a giant log in their fireplace on Christmas Eve for good luck, even splashing wine on it for a great grape harvest. When modern homes stopped having fireplaces, clever bakers whipped up a yummy cake version instead—letting everyone gobble up all that good luck!'
+                    },
+                    {
+                        id: 'pass_en_3',
+                        icon: '🇨🇦',
+                        title: 'Letters to Santa at H0H 0H0! (Canada)',
+                        content: 'Would you like to send your Christmas wishes all the way to Santa at the North Pole? In Canada, kids really do it every holiday season!\nBefore Christmas, kids in Canada write down their wishes, draw pictures, or share secret thoughts on letters addressed to North Pole, H0H 0H0. Say that postal code out loud—it sounds just like Santa’s jolly laugh, "Ho, ho, ho!"\nThe best part is that kind volunteers and postal workers help open the letters and write back for free before December 16, so every kid gets a warm, exciting surprise in the mail!'
+                    },
+                    {
+                        id: 'pass_en_4',
+                        icon: '🇩🇪',
+                        title: 'No Santa in Germany? Meet the Golden Gift Angel!',
+                        content: 'Guess who brings Christmas gifts in Germany? Sometimes it’s not Santa at all!\nIn many German traditions, a bright Christkind—a gift-bringer dressed in white with shining golden hair—delivers presents on Christmas Eve. Germany is also where bustling Christmas markets got their start! Every winter, town squares fill up with cute wooden stalls selling ornaments, toys, and sweet treats.\nAdults love sipping warm spiced wine called Glühwein to stay toasty, while kids munch on sweet snacks and soak up the festive cheer!'
+                    },
+                    {
+                        id: 'pass_en_5',
+                        icon: '❄️',
+                        title: 'Candy or a Stinky Potato? Iceland’s 26-Day Christmas!',
+                        content: 'Christmas in Iceland lasts twenty-six whole days, from December 12 to January 6! During this season, thirteen quirky, prank-loving Yule Lads visit from the mountains one by one.\nBehave well, and you’ll wake up to sweet candy; act up, and you might find a rotten potato in your shoe instead! Better mind your manners!'
+                    },
+                    {
+                        id: 'pass_en_6',
+                        icon: '🇬🇧',
+                        title: 'Mistletoe Kisses & Warm Eggnog in the UK',
+                        content: 'In the United Kingdom, families hang bright green mistletoe indoors during the holidays. People believe that sharing a sweet kiss underneath it brings good luck and happiness!\nOn chilly winter nights, Brits also enjoy a creamy traditional drink called eggnog, made with milk, cream, and eggs. Kids sip the warm, sweet kid-friendly version while celebrating cozy holiday moments with family!'
+                    },
+                    {
+                        id: 'pass_en_7',
+                        icon: '🏄',
+                        title: 'Flip-Flops and Six White Boomers! A Sunny Aussie Christmas',
+                        content: 'While many people bundle up in heavy coats for Christmas, Australia celebrates right in the middle of sunny summer!\nDown Under, families wear T-shirts and flip-flops, head to the beach, and enjoy fun seaside BBQs. Even better, legend says Aussie Santa doesn’t ride behind reindeer—his sleigh is pulled by "Six White Boomers," six giant white kangaroos bounding across the warm sand!'
+                    },
+                    {
+                        id: 'pass_en_8',
+                        icon: '🕸️',
+                        title: 'Spiderwebs on the Christmas Tree? Ukraine’s Sparkling Tradition!',
+                        content: 'Would you do a double take if you saw shiny spiderwebs all over a Christmas tree? In Ukraine, that’s a super special—and lucky—holiday tradition!\nLong ago, a poor family couldn’t afford any ornaments for their tree. Spiders living in the house spun delicate webs across the branches in secret. When morning sunlight hit them, the webs turned into gleaming threads of silver and gold!\nEver since, Ukrainians hang spiderweb ornaments on their trees for good luck all year long.'
+                    }
+                ]
+            }
+        };
+
+        const STORIES_DATA = JSON.parse(JSON.stringify(DEFAULT_STORIES_DATA));
+
+        // ==========================================
+        // 1.2 智慧小圖示配對函式
+        // ==========================================
+        function detectStoryIcon(title, content, cat, idx) {
+            const text = `${title || ''} ${content || ''}`.toLowerCase();
+            if (text.includes('馴鹿') || text.includes('魯道夫') || text.includes('rudolph') || text.includes('reindeer')) return '🦌';
+            if (text.includes('槲寄生') || text.includes('mistletoe')) return '🎀';
+            if (text.includes('聖誕樹') || text.includes('christmas tree') || text.includes('fir tree')) return '🎄';
+            if (text.includes('代表色') || text.includes('colors') || text.includes('顏色')) return '🎨';
+            if (text.includes('倒數') || text.includes('advent') || text.includes('calendar')) return '📅';
+            if (text.includes('火雞') || text.includes('大餐') || text.includes('turkey') || text.includes('feast')) return '🍗';
+            if (text.includes('merry christmas') || text.includes('狄更斯') || text.includes('聖誕卡')) return '✉️';
+            if (text.includes('日本') || text.includes('肯德基') || text.includes('japan') || text.includes('kfc')) return '🇯🇵';
+            if (text.includes('法國') || text.includes('樹幹') || text.includes('france') || text.includes('yule log')) return '🇫🇷';
+            if (text.includes('加拿大') || text.includes('h0h') || text.includes('canada') || text.includes('北極')) return '🇨🇦';
+            if (text.includes('德國') || text.includes('天使') || text.includes('germany') || text.includes('christkind')) return '🇩🇪';
+            if (text.includes('冰島') || text.includes('馬鈴薯') || text.includes('iceland') || text.includes('yule lads')) return '❄️';
+            if (text.includes('英國') || text.includes('蛋奶酒') || text.includes('uk') || text.includes('eggnog')) return '🇬🇧';
+            if (text.includes('澳洲') || text.includes('袋鼠') || text.includes('australia') || text.includes('aussie')) return '🏄';
+            if (text.includes('烏克蘭') || text.includes('蜘蛛') || text.includes('ukraine') || text.includes('spider')) return '🕸️';
+            if (text.includes('聖誕老公公') || text.includes('聖尼古拉斯') || text.includes('santa')) return '🎅';
+            const fallbackTrivia = ['🎅', '🦌', '🎀', '🎄', '🎨', '📅', '🍗', '✉️'];
+            const fallbackPassport = ['🇯🇵', '🇫🇷', '🇨🇦', '🇩🇪', '❄️', '🇬🇧', '🏄', '🕸️'];
+            return cat === 'trivia' ? (fallbackTrivia[idx] || '🎄') : (fallbackPassport[idx] || '🌍');
+        }
+
+        // ==========================================
+        // 1.5 本機故事自動記憶與備份機制 (localStorage)
+        // ==========================================
+        const STORIES_STORAGE_KEY = 'zhuwei_christmas_stories_v3';
+
+        function mergeStoriesData(sourceData) {
+            if (!sourceData || typeof sourceData !== 'object') return false;
+            let updatedAny = false;
+            ['trivia', 'passport'].forEach(cat => {
+                if (!sourceData[cat]) return;
+                ['zh', 'en'].forEach(lang => {
+                    if (!Array.isArray(sourceData[cat][lang])) return;
+                    sourceData[cat][lang].forEach((item, idx) => {
+                        if (STORIES_DATA[cat][lang][idx] && item) {
+                            if (item.title && !item.title.includes('請點微調字幕') && !item.title.includes('Click Edit')) {
+                                STORIES_DATA[cat][lang][idx].title = item.title;
+                            }
+                            if (item.content && !item.content.includes('請點擊右上角') && !item.content.includes('Click the Edit button')) {
+                                STORIES_DATA[cat][lang][idx].content = item.content;
+                            }
+                            if (item.icon) STORIES_DATA[cat][lang][idx].icon = item.icon;
+                            updatedAny = true;
+                        }
+                    });
+                });
+            });
+            return updatedAny;
+        }
+
+        function loadSavedStoriesFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORIES_STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                mergeStoriesData(parsed);
+            } catch (e) {
+                console.warn('讀取本機記憶故事失敗:', e);
+            }
+        }
+
+        function saveStoriesToStorage() {
+            try {
+                localStorage.setItem(STORIES_STORAGE_KEY, JSON.stringify(STORIES_DATA));
+            } catch (e) {
+                console.warn('儲存本機記憶故事失敗:', e);
+            }
+        }
+
+        function resetToBuiltInStories() {
+            try { localStorage.removeItem(STORIES_STORAGE_KEY); } catch (e) {}
+            const fresh = JSON.parse(JSON.stringify(DEFAULT_STORIES_DATA));
+            mergeStoriesData(fresh);
+            refreshAllStoryIcons();
+            renderCardsGrid();
+            renderAudioStatusList();
+            if (!document.getElementById('view-player').classList.contains('hidden')) {
+                openStoryPlayer(currentStoryIndex);
+            }
+            showToast('已恢復為內建完整 32 篇雙語故事內容！', '🔄');
+        }
+
+        function exportStoriesJson() {
+            const jsonStr = JSON.stringify(STORIES_DATA, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'zhuwei_stories_backup.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('已匯出故事文字備份檔 zhuwei_stories_backup.json！', '📤');
+        }
+
+        function parseAndApplyStoryText(text, fileName = '') {
+            let extractedData = null;
+            if (fileName.toLowerCase().endsWith('.json') || text.trim().startsWith('{')) {
+                extractedData = JSON.parse(text);
+            } else {
+                const match = text.match(/const\s+(?:DEFAULT_)?STORIES_DATA\s*=\s*(\{[\s\S]*?\});/);
+                if (match && match[1]) {
+                    extractedData = (new Function('return ' + match[1]))();
+                }
+            }
+            if (extractedData && mergeStoriesData(extractedData)) {
+                refreshAllStoryIcons();
+                saveStoriesToStorage();
+                renderCardsGrid();
+                renderAudioStatusList();
+                if (!document.getElementById('view-player').classList.contains('hidden')) {
+                    openStoryPlayer(currentStoryIndex);
+                }
+                return true;
+            }
+            return false;
+        }
+
+        function importStoriesFromOldFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    if (parseAndApplyStoryText(e.target.result, file.name)) {
+                        showToast(`已成功匯入並還原故事備份檔 (${file.name})！`, '🎉');
+                    } else {
+                        showToast('無法在該檔案中找到故事資料，請確認選擇正確的 JSON 檔！', '⚠️');
+                    }
+                } catch (err) {
+                    showToast('解析檔案時發生錯誤，請確認檔案未損毀！', '⚠️');
+                }
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
+        loadSavedStoriesFromStorage();
+
+        function refreshAllStoryIcons() {
+            ['trivia', 'passport'].forEach(cat => {
+                ['zh', 'en'].forEach(lang => {
+                    STORIES_DATA[cat][lang].forEach((story, idx) => {
+                        story.icon = detectStoryIcon(story.title, story.content, cat, idx);
+                    });
+                });
+            });
+        }
+
+        // ==========================================
+        // 1.8 IndexedDB 自訂音檔與字體快取庫（一次匯入永久保留）
+        // ==========================================
+        const AUDIO_DB_NAME = 'ZhuweiChristmasAudioDB_v3';
+        const AUDIO_STORE_NAME = 'audioFiles';
+        const uploadedAudioMap = {};
+        const uploadedFileNames = {};
+        const uploadedBgmMap = {};
+        const uploadedFontNames = {};
+
+        function openAudioDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject('No IndexedDB');
+                const req = indexedDB.open(AUDIO_DB_NAME, 1);
+                req.onupgradeneeded = function(e) {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(AUDIO_STORE_NAME)) {
+                        db.createObjectStore(AUDIO_STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+                req.onsuccess = function(e) { resolve(e.target.result); };
+                req.onerror = function(e) { reject(e.target.error); };
+            });
+        }
+
+        async function saveAudioBlobToDB(id, fileName, blob) {
+            try {
+                const db = await openAudioDB();
+                const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+                tx.objectStore(AUDIO_STORE_NAME).put({ id, fileName, blob });
+            } catch (e) {}
+        }
+
+        function applyCustomFontBlob(fontKey, fileName, blob) {
+            const url = URL.createObjectURL(blob);
+            const familyName = fontKey === 'font_en' ? 'CustomEnFont' : 'CustomZhFont';
+            const styleEl = document.getElementById('custom-uploaded-fonts');
+            if (styleEl) {
+                const rule = `@font-face { font-family: '${familyName}'; src: url('${url}'); font-display: swap; }\n`;
+                styleEl.textContent += rule;
+            }
+            uploadedFontNames[fontKey] = fileName;
+        }
+
+        function matchStandardAudioId(rawFileName) {
+            const base = rawFileName.replace(/\.[^/.]+$/, '').toLowerCase();
+            const normalized = base.replace(/[\s\-]+/g, '_');
+
+            // 檢查背景音樂
+            if (normalized.includes('bgm') || rawFileName.includes('背景音樂')) {
+                if (normalized.includes('happy') || rawFileName.includes('開心')) return 'bgm_happy';
+                if (normalized.includes('cute') || rawFileName.includes('可愛')) return 'bgm_cute';
+                if (normalized.includes('cozy') || rawFileName.includes('舒服')) return 'bgm_cozy';
+            }
+
+            const numMatch = normalized.match(/0*([1-8])(?!\d)/);
+            if (!numMatch) return null;
+            const num = numMatch[1];
+
+            let cat = null;
+            if (normalized.includes('trivia') || rawFileName.includes('冷知識')) cat = 'trivia';
+            else if (normalized.includes('pass') || normalized.includes('passport') || rawFileName.includes('護照') || rawFileName.includes('文化')) cat = 'pass';
+
+            let lang = null;
+            if (/(^|_)(zh|ch|cn|mandarin)($|_|\d)/.test(normalized) || rawFileName.includes('國語') || rawFileName.includes('中文')) lang = 'zh';
+            else if (/(^|_)(en|eng|english)($|_|\d)/.test(normalized) || rawFileName.includes('英語') || rawFileName.includes('英文')) lang = 'en';
+
+            if (cat && lang) {
+                return `${cat}_${lang}_${num}`;
+            }
+            return null;
+        }
+
+        async function loadAllCachedAudioFromDB() {
+            try {
+                const db = await openAudioDB();
+                const tx = db.transaction(AUDIO_STORE_NAME, 'readonly');
+                const store = tx.objectStore(AUDIO_STORE_NAME);
+                const req = store.getAll();
+                req.onsuccess = function() {
+                    const records = req.result || [];
+                    for (const item of records) {
+                        if (!item || !item.id || !item.blob) continue;
+                        if (item.id.startsWith('font_')) {
+                            applyCustomFontBlob(item.id, item.fileName || item.id, item.blob);
+                            continue;
+                        }
+                        const url = URL.createObjectURL(item.blob);
+                        if (item.id.startsWith('bgm_')) {
+                            uploadedBgmMap[item.id] = url;
+                        } else {
+                            uploadedAudioMap[item.id] = url;
+                            uploadedFileNames[item.id] = item.fileName || item.id;
+                        }
+                    }
+                    if (!document.getElementById('view-grid').classList.contains('hidden')) {
+                        renderCardsGrid();
+                    }
+                };
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 1.9 設定管理中心、一鍵匯入資料夾與批量上傳邏輯
+        // ==========================================
+        function toggleAudioManager() {
+            const modal = document.getElementById('audio-manager-modal');
+            if (!modal) return;
+            const isHidden = modal.classList.contains('hidden');
+            if (isHidden) {
+                renderAudioStatusList();
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        async function handleFolderOrBatchUpload(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+
+            let storyAudioCount = 0;
+            let bgmCount = 0;
+            let fontCount = 0;
+            let jsonImported = false;
+
+            for (const file of files) {
+                const name = file.name;
+                const lower = name.toLowerCase();
+
+                // 1. 故事 JSON 備份檔
+                if (lower.endsWith('.json')) {
+                    try {
+                        const text = await file.text();
+                        if (parseAndApplyStoryText(text, name)) {
+                            jsonImported = true;
+                        }
+                    } catch (e) {}
+                    continue;
+                }
+
+                // 2. 自訂字體檔
+                if (/\.(ttf|otf|woff|woff2)$/i.test(lower)) {
+                    const fontKey = (lower.includes('hess') || lower.includes('en') || lower.includes('fredoka')) ? 'font_en' : 'font_zh';
+                    applyCustomFontBlob(fontKey, name, file);
+                    await saveAudioBlobToDB(fontKey, name, file);
+                    fontCount++;
+                    continue;
+                }
+
+                // 3. 音訊檔案（故事音檔 / 背景音樂）
+                if (file.type.startsWith('audio/') || /\.(mp3|m4a|wav|ogg|aac)$/i.test(lower)) {
+                    const matchedId = matchStandardAudioId(name);
+                    if (matchedId) {
+                        const url = URL.createObjectURL(file);
+                        if (matchedId.startsWith('bgm_')) {
+                            uploadedBgmMap[matchedId] = url;
+                            await saveAudioBlobToDB(matchedId, name, file);
+                            bgmCount++;
+                        } else {
+                            uploadedAudioMap[matchedId] = url;
+                            uploadedFileNames[matchedId] = name;
+                            await saveAudioBlobToDB(matchedId, name, file);
+                            storyAudioCount++;
+                        }
+                    }
+                }
+            }
+
+            renderCardsGrid();
+            renderAudioStatusList();
+
+            if (!document.getElementById('view-player').classList.contains('hidden')) {
+                const curStory = STORIES_DATA[currentCategory][currentLanguage][currentStoryIndex];
+                if (curStory) loadStoryAudioSource(curStory.id);
+            }
+
+            if (currentBgmMode !== 'mute') {
+                selectBgm(currentBgmMode);
+            }
+
+            const parts = [];
+            if (storyAudioCount > 0) parts.push(`${storyAudioCount} 個故事音檔`);
+            if (bgmCount > 0) parts.push(`${bgmCount} 首背景音樂`);
+            if (fontCount > 0) parts.push(`${fontCount} 個字體檔`);
+            if (jsonImported) parts.push(`故事文字備份`);
+
+            if (parts.length > 0) {
+                showToast(`已成功匯入並永久記憶：${parts.join('、')}！`, '🎉');
+            } else {
+                showToast('未偵測到符合命名規則的檔案（如 trivia_zh_1.mp3 或 bgm-happy.mp3）', '⚠️');
+            }
+            event.target.value = '';
+        }
+
+        function renderAudioStatusList() {
+            const summaryEl = document.getElementById('media-summary-badges');
+            const listEl = document.getElementById('audio-status-list');
+            if (!summaryEl || !listEl) return;
+
+            const audioCount = Object.keys(uploadedAudioMap).length;
+            const bgmCount = Object.keys(uploadedBgmMap).length;
+            const fontCount = Object.keys(uploadedFontNames).length;
+
+            summaryEl.innerHTML = `
+                <span class="bg-emerald-100 text-emerald-900 px-3 py-1 rounded-full border border-emerald-300">🎙️ 已記憶故事音檔：${audioCount} / 32</span>
+                <span class="bg-amber-100 text-amber-950 px-3 py-1 rounded-full border border-amber-300">🎵 已記憶背景音樂：${bgmCount} / 3</span>
+                <span class="bg-sky-100 text-sky-900 px-3 py-1 rounded-full border border-sky-300">🔤 已記憶自訂字體：${fontCount}</span>
+            `;
+
+            const rows = [];
+            const sections = [
+                { cat: 'trivia', lang: 'zh', label: '聖誕冷知識（國語）' },
+                { cat: 'trivia', lang: 'en', label: 'Christmas Trivia (EN)' },
+                { cat: 'passport', lang: 'zh', label: '聖誕文化護照（國語）' },
+                { cat: 'passport', lang: 'en', label: 'Cultural Passport (EN)' }
+            ];
+
+            sections.forEach(sec => {
+                STORIES_DATA[sec.cat][sec.lang].forEach((s, idx) => {
+                    const hasCustom = Boolean(uploadedAudioMap[s.id]);
+                    const statusBadge = hasCustom
+                        ? `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md font-bold">✅ 已綁定 (${uploadedFileNames[s.id] || s.id})</span>`
+                        : `<span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-md">🔊 內建自然語音朗讀</span>`;
+                    rows.push(`
+                        <div class="flex items-center justify-between gap-2 bg-gray-50 hover:bg-amber-50/60 px-3 py-2 rounded-xl border border-gray-200">
+                            <div class="truncate">
+                                <span class="font-bold text-red-900">[${sec.label} #${idx + 1}]</span>
+                                <span class="text-gray-800 ml-1">${s.title}</span>
+                            </div>
+                            <div class="shrink-0 flex items-center gap-1.5">
+                                ${statusBadge}
+                            </div>
+                        </div>
+                    `);
+                });
+            });
+
+            listEl.innerHTML = rows.join('');
+        }
+
+        // ==========================================
+        // 2. 背景音樂引擎（支援上傳真實 BGM 音檔 + 內建聖誕旋律合成器備援）
+        // ==========================================
+        let currentBgmMode = 'mute';
+        let bgmVolume = 0.35;
+        const bgmAudio = new Audio();
+        bgmAudio.loop = true;
+        bgmAudio.volume = bgmVolume;
+
+        let synthCtx = null;
+        let synthTimer = null;
+        let synthStep = 0;
+
+        const SYNTH_MELODIES = {
+            happy: [
+                [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
+                [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
+                [659.25, 0.25], [783.99, 0.25], [523.25, 0.35], [587.33, 0.15], [659.25, 0.8]
+            ],
+            cute: [
+                [523.25, 0.3], [698.46, 0.3], [698.46, 0.15], [783.99, 0.15], [698.46, 0.15], [659.25, 0.15],
+                [587.33, 0.3], [587.33, 0.3], [587.33, 0.3], [783.99, 0.3]
+            ],
+            cozy: [
+                [392.00, 0.45], [440.00, 0.15], [392.00, 0.3], [329.63, 0.6],
+                [392.00, 0.45], [440.00, 0.15], [392.00, 0.3], [329.63, 0.6]
+            ]
+        };
+
+        function stopSynthBgm() {
+            if (synthTimer) {
+                clearTimeout(synthTimer);
+                synthTimer = null;
+            }
+        }
+
+        function playSynthStep(mode) {
+            if (currentBgmMode !== mode) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!synthCtx) synthCtx = new AudioCtx();
+                if (synthCtx.state === 'suspended') synthCtx.resume();
+
+                const notes = SYNTH_MELODIES[mode] || SYNTH_MELODIES.happy;
+                const [freq, dur] = notes[synthStep % notes.length];
+                synthStep++;
+
+                const osc = synthCtx.createOscillator();
+                const gain = synthCtx.createGain();
+                osc.type = mode === 'cozy' ? 'sine' : 'triangle';
+                osc.frequency.setValueAtTime(freq, synthCtx.currentTime);
+
+                const vol = Math.max(0.01, bgmVolume * 0.22);
+                gain.gain.setValueAtTime(vol, synthCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0008, synthCtx.currentTime + dur * 0.95);
+
+                osc.connect(gain);
+                gain.connect(synthCtx.destination);
+                osc.start();
+                osc.stop(synthCtx.currentTime + dur);
+
+                synthTimer = setTimeout(() => playSynthStep(mode), dur * 1000 + 60);
+            } catch (e) {}
+        }
+
+        function selectBgm(mode) {
+            currentBgmMode = mode;
+            bgmAudio.pause();
+            stopSynthBgm();
+
+            ['mute', 'happy', 'cute', 'cozy'].forEach(m => {
+                const btn = document.getElementById(`bgm-btn-${m}`);
+                if (!btn) return;
+                if (m === mode) {
+                    btn.className = 'bgm-btn px-2.5 py-1 rounded-lg text-xs font-bold transition bg-red-600 text-white shadow';
+                } else {
+                    btn.className = 'bgm-btn px-2.5 py-1 rounded-lg text-xs font-bold transition text-white/85 hover:text-white';
+                }
+            });
+
+            if (mode === 'mute') return;
+
+            const customUrl = uploadedBgmMap[`bgm_${mode}`];
+            const relativeUrl = `bgm/bgm-${mode}.mp3`;
+
+            bgmAudio.src = customUrl || relativeUrl;
+            bgmAudio.volume = bgmVolume;
+            bgmAudio.play().catch(() => {
+                // 若無外部音檔或本機阻擋，自動啟動內建聖誕音樂盒旋律
+                synthStep = 0;
+                playSynthStep(mode);
+            });
+        }
+
+        function updateBgmVolume(val) {
+            bgmVolume = parseFloat(val);
+            bgmAudio.volume = bgmVolume;
+        }
+
+        function updateStoryVolume(val) {
+            storyAudio.volume = parseFloat(val);
+        }
+
+        // ==========================================
+        // 2.5 全域狀態與雙模態朗讀引擎（專屬音檔 + 內建自然語音）
+        // ==========================================
+        let currentCategory = 'trivia';
+        let currentLanguage = 'zh';
+        let currentStoryIndex = 0;
+        let currentSubtitles = [];
+        let playbackSpeeds = [1.0, 0.85, 0.75, 1.15];
+        let speedIndex = 0;
+
+        const storyAudio = new Audio();
+        storyAudio.volume = 1.0;
+
+        let useBuiltInTTS = true;
+        let ttsIsPlaying = false;
+        let ttsCurrentIdx = 0;
+        let ttsTimer = null;
+        let ttsElapsedSec = 0;
+        let ttsEstimatedTotalSec = 30;
+        let availableVoices = [];
+
+        function loadSystemVoices() {
+            if ('speechSynthesis' in window) {
+                availableVoices = window.speechSynthesis.getVoices();
+            }
+        }
+        if ('speechSynthesis' in window) {
+            loadSystemVoices();
+            window.speechSynthesis.onvoiceschanged = loadSystemVoices;
+        }
+
+        function pickBestVoice(lang) {
+            if (!availableVoices.length) loadSystemVoices();
+            if (lang === 'zh') {
+                return availableVoices.find(v => v.lang.includes('zh-TW')) ||
+                       availableVoices.find(v => v.lang.includes('zh')) || null;
+            } else {
+                return availableVoices.find(v => v.lang.includes('en-US') && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Samantha'))) ||
+                       availableVoices.find(v => v.lang.includes('en-US')) ||
+                       availableVoices.find(v => v.lang.includes('en')) || null;
+            }
+        }
+
+        function updatePlayPauseUI(isPlaying) {
+            const iconEl = document.getElementById('play-icon');
+            const textEl = document.getElementById('play-text');
+            const statusTag = document.getElementById('playback-status-tag');
+            if (iconEl) iconEl.textContent = isPlaying ? '⏸️' : '▶️';
+            if (textEl) textEl.textContent = isPlaying ? '暫停 Pause' : '播放 Play';
+            if (statusTag) {
+                statusTag.textContent = isPlaying
+                    ? (useBuiltInTTS ? '🔊 語音朗讀中...' : '🎙️ 音檔播放中...')
+                    : '朗讀就緒';
+            }
+        }
+
+        function formatTime(sec) {
+            if (!sec || isNaN(sec) || sec < 0) return '00:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function stopAllStoryPlayback() {
+            storyAudio.pause();
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            ttsIsPlaying = false;
+            clearInterval(ttsTimer);
+            updatePlayPauseUI(false);
+        }
+
+        function loadStoryAudioSource(storyId) {
+            stopAllStoryPlayback();
+            const customUrl = uploadedAudioMap[storyId];
+            if (customUrl) {
+                useBuiltInTTS = false;
+                storyAudio.src = customUrl;
+                storyAudio.playbackRate = playbackSpeeds[speedIndex];
+                storyAudio.load();
+            } else {
+                useBuiltInTTS = true;
+                storyAudio.removeAttribute('src');
+            }
+            updatePlayPauseUI(false);
+        }
+
+        storyAudio.addEventListener('loadedmetadata', () => {
+            if (!useBuiltInTTS && storyAudio.duration && !isNaN(storyAudio.duration)) {
+                document.getElementById('time-duration').textContent = formatTime(storyAudio.duration);
+            }
+        });
+
+        storyAudio.addEventListener('timeupdate', () => {
+            if (useBuiltInTTS || !storyAudio.duration || isNaN(storyAudio.duration)) return;
+            const cur = storyAudio.currentTime;
+            const dur = storyAudio.duration;
+            const pct = (cur / dur) * 100;
+            document.getElementById('audio-progress-bar').value = pct;
+            document.getElementById('time-current').textContent = formatTime(cur);
+            document.getElementById('time-duration').textContent = formatTime(dur);
+
+            const totalChars = currentSubtitles.reduce((sum, s) => sum + s.text.length, 0);
+            let acc = 0;
+            let activeIdx = 0;
+            for (let i = 0; i < currentSubtitles.length; i++) {
+                acc += currentSubtitles[i].text.length;
+                if ((cur / dur) * totalChars <= acc) {
+                    activeIdx = i;
+                    break;
+                }
+            }
+            highlightSentence(activeIdx);
+        });
+
+        storyAudio.addEventListener('ended', () => {
+            updatePlayPauseUI(false);
+            highlightSentence(currentSubtitles.length - 1);
+        });
+
+        function playStoryAudioSafe() {
+            useBuiltInTTS = false;
+            storyAudio.playbackRate = playbackSpeeds[speedIndex];
+            storyAudio.play().then(() => {
+                updatePlayPauseUI(true);
+            }).catch(() => {
+                useBuiltInTTS = true;
+                startBuiltInTTSFrom(ttsCurrentIdx);
+            });
+        }
+
+        function startBuiltInTTSFrom(startIdx = 0) {
+            if (!('speechSynthesis' in window)) {
+                showToast('此瀏覽器不支援內建語音，請點擊「音檔 Audio」上傳音檔！', '⚠️');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            clearInterval(ttsTimer);
+            ttsIsPlaying = true;
+            ttsCurrentIdx = startIdx;
+            updatePlayPauseUI(true);
+
+            const speakNext = (idx) => {
+                if (!ttsIsPlaying || idx >= currentSubtitles.length) {
+                    ttsIsPlaying = false;
+                    clearInterval(ttsTimer);
+                    updatePlayPauseUI(false);
+                    if (idx >= currentSubtitles.length) {
+                        document.getElementById('audio-progress-bar').value = 100;
+                        document.getElementById('time-current').textContent = formatTime(ttsEstimatedTotalSec);
+                    }
+                    return;
+                }
+
+                ttsCurrentIdx = idx;
+                highlightSentence(idx);
+
+                const progressPct = Math.min(98, (idx / Math.max(currentSubtitles.length, 1)) * 100);
+                document.getElementById('audio-progress-bar').value = progressPct;
+                document.getElementById('time-current').textContent = formatTime((progressPct / 100) * ttsEstimatedTotalSec);
+
+                const utter = new SpeechSynthesisUtterance(currentSubtitles[idx].text);
+                const voice = pickBestVoice(currentLanguage);
+                if (voice) utter.voice = voice;
+                utter.lang = currentLanguage === 'zh' ? 'zh-TW' : 'en-US';
+                utter.rate = playbackSpeeds[speedIndex];
+                utter.volume = parseFloat(document.getElementById('story-volume')?.value || 1);
+
+                utter.onend = () => {
+                    if (ttsIsPlaying) speakNext(idx + 1);
+                };
+                utter.onerror = () => {
+                    if (ttsIsPlaying) speakNext(idx + 1);
+                };
+
+                window.speechSynthesis.speak(utter);
+            };
+
+            speakNext(startIdx);
+        }
+
+        function togglePlayPause() {
+            if (!useBuiltInTTS && storyAudio.src) {
+                if (storyAudio.paused) {
+                    playStoryAudioSafe();
+                } else {
+                    storyAudio.pause();
+                    updatePlayPauseUI(false);
+                }
+            } else {
+                if (ttsIsPlaying) {
+                    stopAllStoryPlayback();
+                } else {
+                    if (ttsCurrentIdx >= currentSubtitles.length) ttsCurrentIdx = 0;
+                    startBuiltInTTSFrom(ttsCurrentIdx);
+                }
+            }
+        }
+
+        function restartAudio() {
+            stopAllStoryPlayback();
+            highlightSentence(0);
+            document.getElementById('audio-progress-bar').value = 0;
+            document.getElementById('time-current').textContent = '00:00';
+            if (!useBuiltInTTS && storyAudio.src) {
+                storyAudio.currentTime = 0;
+                playStoryAudioSafe();
+            } else {
+                ttsCurrentIdx = 0;
+                startBuiltInTTSFrom(0);
+            }
+        }
+
+        function cyclePlaybackSpeed() {
+            speedIndex = (speedIndex + 1) % playbackSpeeds.length;
+            const newSpeed = playbackSpeeds[speedIndex];
+            const btn = document.getElementById('btn-speed');
+            if (btn) btn.textContent = `${newSpeed.toFixed(2).replace(/\.00$/, '.0')}x`;
+            storyAudio.playbackRate = newSpeed;
+            if (ttsIsPlaying) {
+                startBuiltInTTSFrom(ttsCurrentIdx);
+            }
+        }
+
+        function seekAudio(pctVal) {
+            const pct = parseFloat(pctVal) || 0;
+            if (!useBuiltInTTS && storyAudio.duration && !isNaN(storyAudio.duration)) {
+                storyAudio.currentTime = (pct / 100) * storyAudio.duration;
+            } else {
+                const targetIdx = Math.min(
+                    currentSubtitles.length - 1,
+                    Math.floor((pct / 100) * currentSubtitles.length)
+                );
+                ttsCurrentIdx = Math.max(0, targetIdx);
+                highlightSentence(ttsCurrentIdx);
+                document.getElementById('time-current').textContent = formatTime((pct / 100) * ttsEstimatedTotalSec);
+                if (ttsIsPlaying) {
+                    startBuiltInTTSFrom(ttsCurrentIdx);
+                }
+            }
+        }
+
+        async function handleSingleStoryUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const story = STORIES_DATA[currentCategory][currentLanguage][currentStoryIndex];
+            if (!story) return;
+
+            const url = URL.createObjectURL(file);
+            uploadedAudioMap[story.id] = url;
+            uploadedFileNames[story.id] = file.name;
+            await saveAudioBlobToDB(story.id, file.name, file);
+
+            loadStoryAudioSource(story.id);
+            renderCardsGrid();
+            showToast(`已綁定本篇專屬音檔：${file.name}（永久保留）`, '🎙️');
+            event.target.value = '';
+        }
+
+        // ==========================================
+        // 3. 頁面導航與返回鍵控制
+        // ==========================================
+        let currentView = 'view-home';
+
+        function showSection(viewId) {
+            ['view-home', 'view-language', 'view-grid', 'view-player'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+            currentView = viewId;
+
+            const backBtn = document.getElementById('floating-back-btn');
+            const playerBar = document.getElementById('floating-player-bar');
+
+            if (viewId === 'view-home') {
+                backBtn.classList.add('hidden');
+            } else {
+                backBtn.classList.remove('hidden');
+            }
+
+            if (viewId === 'view-player') {
+                playerBar.classList.remove('hidden');
+            } else {
+                playerBar.classList.add('hidden');
+                stopAllStoryPlayback();
+            }
+        }
+
+        function goBack() {
+            if (currentView === 'view-player') {
+                showSection('view-grid');
+            } else if (currentView === 'view-grid') {
+                showSection('view-language');
+            } else if (currentView === 'view-language') {
+                showSection('view-home');
+            }
+        }
+
+        function selectCategory(cat) {
+            currentCategory = cat;
+            const badge = document.getElementById('lang-category-badge');
+            badge.textContent = cat === 'trivia' ? '✨ 聖誕節冷知識 (Christmas Trivia)' : '🌍 聖誕節文化護照 (Cultural Passport)';
+            showSection('view-language');
+        }
+
+        function selectLanguage(lang) {
+            currentLanguage = lang;
+            renderCardsGrid();
+            showSection('view-grid');
+        }
+
+        // ==========================================
+        // 4. 卡片網格渲染（上 4 下 4 錯開排列）與故事播放器邏輯
+        // ==========================================
+        function renderCardsGrid() {
+            const container = document.getElementById('cards-grid-container');
+            const headerTitle = document.getElementById('grid-header-title');
+            const headerSub = document.getElementById('grid-header-subtitle');
+            if (!container) return;
+
+            const catTitle = currentCategory === 'trivia'
+                ? (currentLanguage === 'zh' ? '✨ 聖誕節冷知識 - 國語' : '✨ Christmas Trivia - English')
+                : (currentLanguage === 'zh' ? '🌍 聖誕節文化護照 - 國語' : '🌍 Christmas Cultural Passport - English');
+            headerTitle.textContent = catTitle;
+            headerSub.textContent = currentLanguage === 'zh'
+                ? '請點擊任一張聖誕卡片開始閱讀與聽故事'
+                : 'Click any Christmas card to read and listen to the story';
+
+            const stories = STORIES_DATA[currentCategory][currentLanguage] || [];
+            const topRow = stories.slice(0, 4);
+            const bottomRow = stories.slice(4, 8);
+            const fontClass = currentLanguage === 'en' ? 'font-en' : 'font-zh';
+
+            const buildCardHtml = (story, idx) => {
+                const hasCustomAudio = Boolean(uploadedAudioMap[story.id]);
+                const badgeText = currentCategory === 'trivia'
+                    ? (currentLanguage === 'zh' ? `冷知識 #${idx + 1}` : `Trivia #${idx + 1}`)
+                    : (currentLanguage === 'zh' ? `護照 #${idx + 1}` : `Passport #${idx + 1}`);
+                const cardTheme = currentCategory === 'trivia'
+                    ? 'from-red-600 via-rose-700 to-red-900 border-amber-300/80'
+                    : 'from-emerald-600 via-teal-700 to-emerald-950 border-amber-300/80';
+
+                return `
+                    <button onclick="openStoryPlayer(${idx})" class="christmas-card group relative overflow-hidden bg-gradient-to-br ${cardTheme} rounded-3xl p-4 sm:p-5 text-left border-2 flex flex-col justify-between min-h-[165px] sm:min-h-[185px]">
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="bg-amber-300 text-red-950 text-xs font-black px-2.5 py-0.5 rounded-full shadow">${badgeText}</span>
+                            <span class="text-3xl sm:text-4xl group-hover:scale-125 transition-transform drop-shadow">${story.icon || '🎄'}</span>
+                        </div>
+                        <div class="mt-3">
+                            <h3 class="text-white font-black scalable-card-title leading-snug line-clamp-2 ${fontClass}">${story.title}</h3>
+                        </div>
+                        <div class="mt-3 flex items-center justify-between text-[11px] text-amber-200/90 font-bold">
+                            <span>${hasCustomAudio ? '🎙️ 專屬音檔就緒' : '🔊 雙語語音朗讀就緒'}</span>
+                            <span class="group-hover:translate-x-1 transition-transform">➔</span>
+                        </div>
+                    </button>
+                `;
+            };
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:pr-10">
+                    ${topRow.map((s, i) => buildCardHtml(s, i)).join('')}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:pl-10">
+                    ${bottomRow.map((s, i) => buildCardHtml(s, i + 4)).join('')}
+                </div>
+            `;
+        }
+
+        function splitIntoSentences(title, content, lang) {
+            const list = [{ text: title, isTitle: true }];
+            const lines = (content || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+            lines.forEach(line => {
+                if (lang === 'zh') {
+                    const parts = line.match(/[^。！？；]+[。！？；]?/g) || [line];
+                    parts.forEach(p => {
+                        const trimmed = p.trim();
+                        if (trimmed) list.push({ text: trimmed, isTitle: false });
+                    });
+                } else {
+                    const parts = line.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g) || [line];
+                    parts.forEach(p => {
+                        const trimmed = p.trim();
+                        if (trimmed) list.push({ text: trimmed, isTitle: false });
+                    });
+                }
+            });
+
+            return list;
+        }
+
+        function renderSubtitles() {
+            const container = document.getElementById('subtitle-container');
+            if (!container) return;
+            const fontClass = currentLanguage === 'en' ? 'font-en' : 'font-zh';
+            container.className = `p-5 sm:p-8 max-h-[52vh] overflow-y-auto custom-scrollbar scalable-subtitle-area text-gray-800 ${fontClass}`;
+
+            container.innerHTML = currentSubtitles.map((item, idx) => {
+                const titleBadge = item.isTitle
+                    ? `<span class="inline-block bg-red-600 text-white text-xs font-black px-2.5 py-0.5 rounded-lg mr-2 align-middle">${currentLanguage === 'zh' ? '標題' : 'Title'}</span>`
+                    : '';
+                return `
+                    <div id="sub-line-${idx}" onclick="jumpToSentence(${idx})" class="subtitle-sentence ${idx === 0 ? 'active' : ''}">
+                        ${titleBadge}<span>${item.text}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleSubtitleEditor() {
+            const box = document.getElementById('subtitle-editor-box');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        function saveEditedSubtitles() {
+            const newTitle = document.getElementById('subtitle-editor-title').value.trim();
+            const newContent = document.getElementById('subtitle-editor-textarea').value.trim();
+            const story = STORIES_DATA[currentCategory][currentLanguage][currentStoryIndex];
+            if (!story) return;
+
+            if (newTitle) story.title = newTitle;
+            if (newContent) story.content = newContent;
+            story.icon = detectStoryIcon(story.title, story.content, currentCategory, currentStoryIndex);
+
+            saveStoriesToStorage();
+            renderCardsGrid();
+            openStoryPlayer(currentStoryIndex);
+            showToast('已套用並永久儲存故事修改！', '✅');
+        }
+
+        function jumpToSentence(sentenceIdx) {
+            highlightSentence(sentenceIdx);
+            if (!useBuiltInTTS && storyAudio.duration && !isNaN(storyAudio.duration)) {
+                const totalChars = currentSubtitles.reduce((sum, s) => sum + s.text.length, 0);
+                let charsBefore = 0;
+                for (let i = 0; i < sentenceIdx; i++) {
+                    charsBefore += currentSubtitles[i].text.length;
+                }
+                storyAudio.currentTime = (charsBefore / Math.max(totalChars, 1)) * storyAudio.duration;
+                if (storyAudio.paused) {
+                    playStoryAudioSafe();
+                }
+            } else {
+                ttsCurrentIdx = sentenceIdx;
+                startBuiltInTTSFrom(sentenceIdx);
+            }
+        }
+
+        function openStoryPlayer(index) {
+            stopAllStoryPlayback();
+            currentStoryIndex = index;
+            const story = STORIES_DATA[currentCategory][currentLanguage][index];
+            if (!story) return;
+
+            const fontClass = currentLanguage === 'en' ? 'font-en' : 'font-zh';
+            document.getElementById('player-icon').textContent = story.icon || '🎄';
+            document.getElementById('player-badge').textContent = currentCategory === 'trivia'
+                ? (currentLanguage === 'zh' ? `冷知識 #${index + 1}` : `Trivia #${index + 1}`)
+                : (currentLanguage === 'zh' ? `文化護照 #${index + 1}` : `Passport #${index + 1}`);
+
+            const playerTitleEl = document.getElementById('player-title');
+            playerTitleEl.textContent = story.title;
+            playerTitleEl.className = `scalable-player-title font-black tracking-wide drop-shadow ${fontClass}`;
+
+            document.getElementById('subtitle-editor-title').value = story.title;
+            document.getElementById('subtitle-editor-textarea').value = story.content;
+            document.getElementById('subtitle-editor-box').classList.add('hidden');
+
+            currentSubtitles = splitIntoSentences(story.title, story.content, currentLanguage);
+            renderSubtitles();
+
+            ttsCurrentIdx = 0;
+            ttsElapsedSec = 0;
+            const totalChars = currentSubtitles.reduce((sum, s) => sum + s.text.length, 0);
+            ttsEstimatedTotalSec = Math.max(8, Math.round(totalChars / (currentLanguage === 'zh' ? 4.2 : 12)));
+
+            document.getElementById('audio-progress-bar').value = 0;
+            document.getElementById('time-current').textContent = '00:00';
+            document.getElementById('time-duration').textContent = formatTime(ttsEstimatedTotalSec);
+
+            loadStoryAudioSource(story.id);
+            showSection('view-player');
+        }
+
+        function highlightSentence(activeIdx) {
+            currentSubtitles.forEach((_, idx) => {
+                const el = document.getElementById(`sub-line-${idx}`);
+                if (!el) return;
+                el.classList.remove('active', 'passed');
+                if (idx === activeIdx) {
+                    el.classList.add('active');
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else if (idx < activeIdx) {
+                    el.classList.add('passed');
+                }
+            });
+        }
+
+        // ==========================================
+        // 9. 字體大小調整（小=標準100% / 中=+20% / 大=+50%，不記憶偏好，每次開啟預設為「小」）、提示訊息與飄雪初始化
+        // ==========================================
+        function setFontSizeMode(mode, silent = false) {
+            const validModes = ['sm', 'md', 'lg'];
+            if (!validModes.includes(mode)) mode = 'sm';
+
+            document.body.classList.remove('font-scale-sm', 'font-scale-md', 'font-scale-lg');
+            document.body.classList.add(`font-scale-${mode}`);
+
+            document.querySelectorAll('.font-size-btn').forEach(btn => {
+                const btnMode = btn.getAttribute('data-font-btn');
+                const isHeaderBtn = btn.closest('header') !== null;
+                if (btnMode === mode) {
+                    btn.className = isHeaderBtn
+                        ? 'font-size-btn px-2 py-1 rounded-lg text-xs font-bold transition bg-amber-400 text-red-950 shadow'
+                        : 'font-size-btn px-2 py-0.5 rounded-lg text-xs font-black transition bg-red-600 text-white shadow-sm';
+                } else {
+                    btn.className = isHeaderBtn
+                        ? 'font-size-btn px-2 py-1 rounded-lg text-xs font-bold transition text-white/85 hover:text-white'
+                        : 'font-size-btn px-2 py-0.5 rounded-lg text-xs font-black transition text-gray-700 hover:bg-gray-200';
+                }
+            });
+
+            if (!silent) {
+                const labelMap = {
+                    sm: '字體大小：小（標準 100%）',
+                    md: '字體大小：中（放大 20%）',
+                    lg: '字體大小：大（放大 50%）'
+                };
+                showToast(labelMap[mode], '🔤');
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(msg, icon = 'ℹ️') {
+            const toast = document.getElementById('toast-message');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-text').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4000);
+        }
+
+        function createSnowflakes() {
+            const container = document.getElementById('snow-container');
+            if (!container) return;
+            const flakes = ['❄', '❅', '❆', '•'];
+            for (let i = 0; i < 36; i++) {
+                const span = document.createElement('span');
+                span.className = 'snowflake';
+                span.textContent = flakes[i % flakes.length];
+                span.style.left = Math.random() * 100 + 'vw';
+                span.style.fontSize = (Math.random() * 14 + 10) + 'px';
+                span.style.animationDuration = (Math.random() * 8 + 7) + 's';
+                span.style.animationDelay = (Math.random() * 5) + 's';
+                container.appendChild(span);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', function() {
+            setFontSizeMode('sm', true);
+            createSnowflakes();
+            loadAllCachedAudioFromDB();
+            refreshAllStoryIcons();
+            saveStoriesToStorage();
+        });
+    </script>
+</body>
+</html>
