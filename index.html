@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>竹圍國小雙語聖誕閱讀樂園</title>
+    <title>竹圍國小 雙語聖誕故事樂園</title>
     <!-- 載入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 載入 Google Fonts 雲端雙語兒童字體 -->
@@ -159,13 +159,35 @@
 
     <!-- 頂部導覽與背景音樂控制列 -->
     <header class="relative z-20 w-full max-w-6xl mx-auto px-4 pt-4 pb-2 flex flex-col lg:flex-row items-center justify-between gap-3">
-        <!-- 學校與主題標誌 -->
-        <div onclick="showSection('view-home')" class="cursor-pointer flex items-center gap-3 bg-white/10 hover:bg-white/15 transition backdrop-blur-md px-4 py-2 rounded-2xl border border-white/20 shadow-lg w-full lg:w-auto justify-center lg:justify-start">
-            <span class="text-2xl sm:text-3xl">🎄</span>
-            <div>
-                <h1 class="text-white font-bold text-base sm:text-lg tracking-wide">竹圍國小雙語聖誕閱讀樂園</h1>
-                <p class="text-amber-300 text-xs font-en">Zhuwei Elementary School Bilingual Christmas Reading</p>
+        <!-- 學校與主題標誌（直版兩行顯示，橫版 md 以上同一行並排顯示，左聖誕樹、右聖誕花圈） -->
+        <div onclick="showSection('view-home')" class="cursor-pointer flex items-center justify-center gap-3 sm:gap-4 bg-white/10 hover:bg-white/15 transition backdrop-blur-md px-4 sm:px-5 py-2.5 rounded-2xl border border-white/20 shadow-lg w-full lg:w-auto">
+            <span class="text-3xl sm:text-4xl shrink-0 drop-shadow" aria-hidden="true">🎄</span>
+            <div class="flex flex-col md:flex-row items-center justify-center text-center leading-tight gap-1.5 md:gap-3">
+                <div>
+                    <h1 class="text-white font-black text-base sm:text-lg tracking-wider">竹圍國小</h1>
+                    <p class="text-emerald-200 text-[11px] sm:text-xs font-en font-semibold">Zhuwei Elementary School</p>
+                </div>
+                <span class="hidden md:inline-block text-amber-300/80 font-black text-xl select-none" aria-hidden="true">｜</span>
+                <div class="pt-1 md:pt-0 border-t border-white/15 md:border-t-0">
+                    <p class="text-amber-300 font-black text-sm sm:text-base tracking-wide">雙語聖誕故事樂園</p>
+                    <p class="text-amber-200/90 text-[11px] sm:text-xs font-en">Bilingual Christmas Stories</p>
+                </div>
             </div>
+            <!-- 精緻聖誕花圈 SVG 圖示（跨裝置皆能清晰呈現） -->
+            <svg class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 drop-shadow" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="聖誕花圈">
+                <circle cx="32" cy="34" r="20" stroke="#15803d" stroke-width="10"/>
+                <circle cx="32" cy="34" r="20" stroke="#22c55e" stroke-width="6" stroke-dasharray="6 4"/>
+                <circle cx="17" cy="24" r="3" fill="#ef4444"/>
+                <circle cx="47" cy="24" r="3" fill="#fbbf24"/>
+                <circle cx="15" cy="40" r="3" fill="#fbbf24"/>
+                <circle cx="49" cy="40" r="3" fill="#ef4444"/>
+                <circle cx="32" cy="54" r="3" fill="#ef4444"/>
+                <path d="M32 14L22 7C20 11 21 15 26 16L32 14Z" fill="#dc2626"/>
+                <path d="M32 14L42 7C44 11 43 15 38 16L32 14Z" fill="#dc2626"/>
+                <path d="M29 15L24 24L28 23L32 16Z" fill="#b91c1c"/>
+                <path d="M35 15L40 24L36 23L32 16Z" fill="#b91c1c"/>
+                <circle cx="32" cy="14" r="3.5" fill="#fbbf24"/>
+            </svg>
         </div>
 
         <!-- 背景音樂與音量控制區 -->
