@@ -453,9 +453,9 @@
             <div class="p-6 overflow-y-auto custom-scrollbar space-y-5">
                 <!-- 運作說明 -->
                 <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 text-sm text-gray-800 space-y-1.5">
-                    <p class="font-black text-emerald-950">🎄 一鍵匯入資料夾 / 批量上傳 / 故事 JSON 備份管理：</p>
-                    <p>• <b>一鍵匯入整個專案資料夾</b>：直接選取您的專案資料夾，自動讀取裡面的 <code class="bg-emerald-100 px-1 rounded">audio/</code> 故事音檔、<code class="bg-emerald-100 px-1 rounded">bgm/</code> 背景音樂、<code class="bg-emerald-100 px-1 rounded">font/</code> 字體與 <code class="bg-emerald-100 px-1 rounded">.json</code> 備份檔，並永久記憶！</p>
-                    <p>• <b>觸屏或平板多選上傳</b>：可使用「批量上傳檔案」同時框選多個音檔、音樂、字體或 JSON 備份檔。</p>
+                    <p class="font-black text-emerald-950">🎄 自動同步 GitHub 雲端資源 / 本機資料夾匯入與備份管理：</p>
+                    <p>• <b>自動抓取 GitHub 備份與音檔</b>：開啟網頁時會自動讀取同目錄下的 <code class="bg-emerald-100 px-1 rounded">zhuwei_stories_backup.json</code>、<code class="bg-emerald-100 px-1 rounded">audio/</code> 故事音檔與 <code class="bg-emerald-100 px-1 rounded">bgm/</code> 背景音樂。</p>
+                    <p>• <b>本機離線測試匯入</b>：若在電腦本機直接開啟 HTML 測試，可透過「一鍵匯入資料夾」或「批量上傳」載入所有檔案並永久記憶。</p>
                 </div>
 
                 <!-- 1. 一鍵匯入資料夾 與 批量上傳檔案 -->
@@ -479,16 +479,21 @@
                 <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-2.5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
-                            <p class="font-black text-red-950 text-sm">🛡️ 故事 JSON 備份檔管理（文字與標題備份）：</p>
-                            <p class="text-xs text-gray-600">可隨時匯出 <code class="bg-amber-100 px-1 rounded">zhuwei_stories_backup.json</code> 保存修改，或上傳備份檔一鍵還原。</p>
+                            <p class="font-black text-red-950 text-sm">🛡️ 故事 JSON 備份檔管理（GitHub 同步與文字備份）：</p>
+                            <p class="text-xs text-gray-600">修改故事後可匯出 <code class="bg-amber-100 px-1 rounded">zhuwei_stories_backup.json</code> 上傳至 GitHub，或點擊下方按鈕還原。</p>
                         </div>
-                        <button onclick="resetToBuiltInStories()" class="text-xs font-bold text-rose-700 hover:text-rose-900 underline shrink-0 text-left sm:text-right">
-                            🔄 恢復內建預設 32 篇故事
-                        </button>
+                        <div class="flex flex-wrap items-center gap-3 shrink-0">
+                            <button onclick="restoreFromGithubJson(true)" class="text-xs font-black text-emerald-700 hover:text-emerald-900 underline">
+                                🔄 從 GitHub 復原 JSON 備份
+                            </button>
+                            <button onclick="clearStoriesCache()" class="text-xs font-bold text-rose-700 hover:text-rose-900 underline">
+                                🗑️ 清除本機故事快取
+                            </button>
+                        </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                         <label class="bg-amber-400 hover:bg-amber-300 text-red-950 font-black text-xs sm:text-sm px-4 py-3 rounded-xl shadow cursor-pointer transition flex items-center justify-center gap-2">
-                            <span>📥</span> 上傳（還原）故事 JSON 備份檔
+                            <span>📥</span> 上傳（還原）本地 JSON 備份檔
                             <input type="file" accept=".json,.html,.htm" onchange="importStoriesFromOldFile(event)" class="hidden">
                         </label>
                         <button onclick="exportStoriesJson()" class="bg-rose-600 hover:bg-rose-700 text-white font-black text-xs sm:text-sm px-4 py-3 rounded-xl shadow transition flex items-center justify-center gap-2">
@@ -515,216 +520,35 @@
 
     <script>
         // ==========================================
-        // 1. 內建完整 32 篇雙語故事資料庫
+        // 1. 故事欄位結構骨架（無硬編碼故事內文，完全由 GitHub zhuwei_stories_backup.json 自動載入）
         // ==========================================
-        const DEFAULT_STORIES_DATA = {
-            trivia: {
-                zh: [
-                    {
-                        id: 'trivia_zh_1',
-                        icon: '🎅',
-                        title: '聖誕老公公的由來',
-                        content: '小朋友，你知道聖誕老公公是怎麼來的嗎？\n很久以前，在公元四世紀，有一位「兒童守護神」聖尼古拉斯。當時有個貧窮的家庭，三個女兒因為沒錢準備結婚用的嫁妝，遲遲無法出嫁。\n聖尼古拉斯很想幫忙，卻怕直接送錢會讓他們不好意思。於是，他在平安夜悄悄把金幣丟進煙囪，金幣剛好掉進壁爐旁晾乾的長襪裡！這就是掛聖誕襪的由來。\n後來，大家把十二月六日訂為他的紀念日。荷蘭人在這天會模仿他送禮物，並稱他為「Sinterklaas」。這個名字傳到英語國家後，就變成了「Santa Claus」，也就是現在的聖誕老公公喔！'
-                    },
-                    {
-                        id: 'trivia_zh_2',
-                        icon: '🦌',
-                        title: '紅鼻子馴鹿魯道夫的故事',
-                        content: '小朋友，你知道聖誕老公公的飛天雪橇，是由幾隻馴鹿拉動的嗎？答案是九隻喔！\n牠們每一隻都有特別的名字，分別是：猛衝者 Dasher、彗星 Comet、丘比特 Cupid、舞蹈家 Dancer、跳躍者 Prancer、雌狐 Vixen、雷 Donner、閃電 Blitzen，以及最有名的魯道夫 Rudolph。\n魯道夫是帶領大家的領頭鹿，牠有一個會發光的紅鼻子。每當平安夜遇上大風雪或黑夜時，紅鼻子就會像燈塔一樣閃閃發亮，為夥伴們指引前方的方向，帶著聖誕老公公飛向全世界，把禮物送到每個乖孩子手中！'
-                    },
-                    {
-                        id: 'trivia_zh_3',
-                        icon: '🎀',
-                        title: '帶來祝福的聖誕植物：槲寄生',
-                        content: '小朋友，你知道聖誕節常見的綠色植物「槲寄生」，背後其實藏著一個溫暖的神話故事嗎？\n在北歐神話裡，邪惡之神用槲寄生樹枝做成箭，射中了愛與美麗女神 Frigg 心愛的兒子，讓他失去了生命。女神傷心欲絕地大哭，眼淚滴在槲寄生上，竟把紅色的果實變成了白色！就在這時，她的兒子竟然奇蹟般地復活了！\n女神高興極了，從此不再怨恨槲寄生，還開心地親吻每一位走過槲寄生下的人。故事流傳至今，便成了歐洲「在槲寄生下親吻」（Kiss under the mistletoe）的浪漫習俗，象徵著滿滿的愛與祝福喔！'
-                    },
-                    {
-                        id: 'trivia_zh_4',
-                        icon: '🎄',
-                        title: '聖誕樹的起源',
-                        content: '小朋友，每到聖誕節，大家是不是都會看到閃閃發亮的聖誕樹呢？你知道這個溫馨的習俗是怎麼來的嗎？\n傳說在十六世紀的德國，有位宗教改革家馬丁·路德，某天夜晚在戶外散步時，抬頭看見滿天星光穿過杉樹的針葉，一閃一閃地非常美麗！他好想把這片夢幻的美景帶回家分享給親愛的孩子們看，於是砍下了一棵小杉樹，還在樹枝上小心翼翼地點起一根根小蠟燭，模仿夜空中星星閃耀的美麗光芒。\n這個充滿愛與創意的點子，後來隨著德國人傳遍了全世界。現在大家每年都會在樹上掛滿亮晶晶的彩燈與裝飾品，這就是聖誕樹的由來喔！'
-                    },
-                    {
-                        id: 'trivia_zh_5',
-                        icon: '🎨',
-                        title: '聖誕節的代表色',
-                        content: '小朋友，每到十二月聖誕節，街上的聖誕樹與裝飾總會出現紅、金、綠三種繽紛的顏色，你知道它們各自代表什麼特別的意義嗎？\n其實，這些美麗的色彩都源自於聖誕節的宗教儀式喔！「紅色」象徵耶穌基督流下的鮮血，代表祂對世人無私的愛與奉獻；「金色」代表東方三王獻給小耶穌的珍貴禮物之一——黃金，象徵閃耀的光明與尊貴；而「綠色」則像寒冷冬天裡依然翠綠的常青樹，代表著「永生」與無限的希望。\n下次看到這三種顏色時，別忘了它們不僅漂亮，還藏著這麼多溫暖的祝福與故事喔！'
-                    },
-                    {
-                        id: 'trivia_zh_6',
-                        icon: '📅',
-                        title: '聖誕倒數月曆的起源',
-                        content: '小朋友，你玩過每天打開一格小驚喜的「聖誕倒數月曆」嗎？\n這個有趣的習俗起源於十九世紀的德國。當時人們為了迎接聖誕節前的「將臨期」，會在門上用粉筆畫二十四條線，每天擦掉一條；或是點燃蠟燭、每天掛一張聖經圖片，陪孩子一起倒數日子。\n後來，德國人朗格（Gerhard Lang）想起小時候媽媽用二十四塊餅乾做的倒數紙板，便在1908年印製了第一款倒數月曆，讓孩子每天讀一首詩並著色。到了1920年代，他更設計出可以打開的小窗戶，並在裡面放入甜蜜的巧克力，成為大家最喜愛的聖誕禮物喔！'
-                    },
-                    {
-                        id: 'trivia_zh_7',
-                        icon: '🍗',
-                        title: '烤火雞配甜甜果醬：聖誕大餐的秘密',
-                        content: '小朋友，你知道歐美國家在聖誕節這天，全家人會聚在一起吃什麼美食嗎？\n聖誕大餐叫作「Christmas Feast」或「Christmas Dinner」，這裡的 Dinner 並不是指晚餐，而是代表節日裡「最重要的一餐」喔！\n雖然各國的菜色不太一樣，但餐桌上共通的主角就是香噴噴的「烤火雞」（roast turkey）！旁邊通常還會搭配酸甜的「蔓越莓醬」（cranberry sauce）、濃郁的「肉汁」（gravy），以及「鹽煮馬鈴薯或馬鈴薯泥」（boiled/mashed potatoes），真是豐盛又美味呢！'
-                    },
-                    {
-                        id: 'trivia_zh_8',
-                        icon: '✉️',
-                        title: '大聲喊出快樂咒語：Merry Christmas！',
-                        content: '小朋友，每到聖誕節，大家都會開心地互相祝福「Merry Christmas」，你知道這句話是怎麼流行起來的嗎？\n其實，「Merry」在古英語裡就是「快樂、愉快」的意思。1843年，作家狄更斯在知名小說《聖誕頌歌》中寫下了「Merry Christmas」這句祝福語。\n當時的商人腦筋動得很快，立刻推出印有這句話的聖誕卡，結果大受歡迎，引發一陣搶購熱潮！從此以後，這句話就隨著聖誕卡傳遍了全世界。不過在英國等地方，大家也常常會說「Happy Christmas」喔！'
-                    }
-                ],
-                en: [
-                    {
-                        id: 'trivia_en_1',
-                        icon: '🎅',
-                        title: 'Where Did Santa Claus Come From?',
-                        content: 'Do you know where Santa Claus came from?\nLong ago, a kind man named Saint Nicholas loved helping children. One Christmas Eve, he wanted to help a poor family. He quietly dropped gold coins down their chimney, and they fell right into their socks! That is why we hang Christmas stockings today.\nLater on, Dutch people gave gifts to honor him and called him "Sinterklaas." As that name traveled to English-speaking countries, it became "Santa Claus"!'
-                    },
-                    {
-                        id: 'trivia_en_2',
-                        icon: '🦌',
-                        title: 'Rudolph the Red-Nosed Reindeer',
-                        content: 'Do you know how many reindeer pull Santa’s flying sleigh? There are nine!\nEach one has a special name: Dasher, Comet, Cupid, Dancer, Prancer, Vixen, Donner, Blitzen, and the most famous leader of all—Rudolph!\nRudolph has a shiny red nose that glows. On dark, snowy Christmas Eves, his nose shines like a bright lighthouse, lighting the way so Santa can deliver gifts to good kids all around the world!'
-                    },
-                    {
-                        id: 'trivia_en_3',
-                        icon: '🎀',
-                        title: 'The Magical Story Behind Christmas Mistletoe',
-                        content: 'Have you ever spotted a bunch of green mistletoe hanging up at Christmas? Believe it or not, this little plant has a heartwarming myth behind it!\nLong ago, in old Norse legends, an evil god made an arrow out of a mistletoe branch and used it to strike the beloved son of Frigg, the goddess of love and beauty. As she cried, her tears fell onto the mistletoe and magically turned its red berries white. Just then, a miracle happened—her son came back to life!\nOverjoyed, Frigg happily kissed everyone who walked underneath it, starting the sweet tradition of "kissing under the mistletoe"!'
-                    },
-                    {
-                        id: 'trivia_en_4',
-                        icon: '🎄',
-                        title: 'The Sparkling Story of the Christmas Tree',
-                        content: 'Have you ever wondered how the cozy Christmas tree tradition got its start?\nWay back in 16th-century Germany, a man named Martin Luther was taking an evening walk. Looking up, he saw bright starlight twinkling through the needles of an evergreen fir tree. It looked so magical! Wanting to share this dreamy sight with his kids, he brought a small tree home and carefully lit tiny candles on its branches to look just like stars in the night sky.\nThis creative idea soon traveled with German families around the world. Today, we decorate trees with colorful lights and shiny ornaments every year to keep the magic alive!'
-                    },
-                    {
-                        id: 'trivia_en_5',
-                        icon: '🎨',
-                        title: 'The Secret Meanings of Christmas Colors',
-                        content: 'Every December, bright red, gold, and green decorations pop up everywhere! Do you know what these three festive colors stand for?\nRed reminds people of the blood of Jesus, symbolizing his deep love and selfless giving for the world. Gold stands for one of the royal gifts brought by the Three Wise Men, representing shining light. And green is just like the evergreen trees that stay fresh all through the freezing winter, symbolizing everlasting life and endless hope!'
-                    },
-                    {
-                        id: 'trivia_en_6',
-                        icon: '📅',
-                        title: 'The Sweet Story Behind the Advent Calendar',
-                        content: 'Have you ever opened a tiny door on an Advent calendar to find a fun surprise inside?\nThis fun tradition began in 19th-century Germany, where families counted down to Christmas by wiping away twenty-four chalk lines on a door or lighting candles each day.\nLater on, a man named Gerhard Lang remembered a countdown board his mom made with twenty-four cookies! Inspired by this sweet memory, he printed the first Advent calendar and soon added little windows filled with yummy chocolates—creating a favorite Christmas treat!'
-                    },
-                    {
-                        id: 'trivia_en_7',
-                        icon: '🍗',
-                        title: 'Roast Turkey & Sweet Sauce: Christmas Feast!',
-                        content: 'What yummy dishes do families enjoy together on Christmas Day?\nThis big holiday meal is called a "Christmas Feast" or "Christmas Dinner." Here, "dinner" does not just mean eating at night—it means the biggest, most important meal of the celebration!\nAcross many countries, the star of the table is a golden roast turkey, served alongside sweet cranberry sauce, rich gravy, and warm boiled or mashed potatoes. Delicious!'
-                    },
-                    {
-                        id: 'trivia_en_8',
-                        icon: '✉️',
-                        title: 'Why Do We Say "Merry Christmas"?',
-                        content: 'Have you ever wondered how the cheerful greeting "Merry Christmas" became so popular?\nIn old English, the word "merry" simply meant "happy" and "jolly." Back in 1843, a famous writer named Charles Dickens used this warm phrase in his beloved book, A Christmas Carol.\nClever shopkeepers quickly caught on and printed the very first Christmas cards with those exact words! Everyone rushed to buy them, and the phrase soon traveled around the world. In places like the UK, people also love to say "Happy Christmas!"'
-                    }
-                ]
-            },
-            passport: {
-                zh: [
-                    {
-                        id: 'pass_zh_1',
-                        icon: '🇯🇵',
-                        title: '日本的聖誕節美食：肯德基炸雞',
-                        content: '小朋友，歐美國家在聖誕節會吃烤火雞，但你知道在日本，大家聖誕節最愛吃的美食竟然是「肯德基炸雞」嗎？\n這個有趣的習俗起源於 1974 年的一場行銷活動。當時許多住在日本的外國人因為買不到傳統的聖誕火雞大餐，只好改用炸雞來替代。肯德基看準這個機會，推出了「聖誕節就要吃肯德基」的廣告，沒想到大受歡迎！\n從此以後，在聖誕節全家一起享用香噴噴的炸雞桶，就演變成日本人聖誕節不可或缺的必吃美食喔！'
-                    },
-                    {
-                        id: 'pass_zh_2',
-                        icon: '🇫🇷',
-                        title: '壁爐木頭變甜點！法國聖誕樹幹蛋糕',
-                        content: '小朋友，你知道法國人在聖誕節時，一定要品嚐一種長得像木頭的「樹幹蛋糕」嗎？\n其實，這源自法國一個非常古老的習俗喔！以前在聖誕節前夕，每個家庭都會特別準備一截粗大的木材放進壁爐裡慢慢燃燒，大家相信木材燒得越久越好，能祈求來年順利又豐收。在製酒業發達的地區，人們甚至會在木材上澆一點葡萄酒，祝福葡萄能夠大豐收呢！\n後來，隨著現代生活習慣改變，家裡不再設置壁爐了。為了保留這份美好的傳統，師傅便做出造型逼真的「樹幹蛋糕」，讓大家把好運通通吃進肚子裡！'
-                    },
-                    {
-                        id: 'pass_zh_3',
-                        icon: '🇨🇦',
-                        title: '寄一封信到北極吧！加拿大的聖誕小郵局',
-                        content: '小朋友，你想把自己的心願寫成一封信，寄給遠在北極的聖誕老公公嗎？在加拿大，這是一件既浪漫又真實的快樂事情喔！\n每到聖誕節前夕，加拿大的小朋友都會把自己的願望、畫作或悄悄話寫在信紙上，寄到聖誕老公公專屬的郵遞區號「North Pole H0H 0H0」，聽起來是不是就像聖誕老公公開心的笑聲「Ho Ho Ho」呢？\n最棒的是，許多熱心的志工和郵局工作人員會幫忙拆信、寫信，並在十二月十六日前寄出免費的回信，讓每個寫信的小朋友都能收到滿滿的溫暖與驚喜喔！'
-                    },
-                    {
-                        id: 'pass_zh_4',
-                        icon: '🇩🇪',
-                        title: '金髮天使送禮與熱鬧聖誕市集！',
-                        content: '小朋友，你知道在德國，聖誕夜送禮物的竟然不是聖誕老公公嗎？\n在德國的新教傳統裡，聖誕夜是由身穿白衣、擁有漂亮金色頭髮的「金髮天使」來送禮物喔！而且，德國還是熱鬧「聖誕市集」的發源地呢！一到冬天，廣場上就會擺滿可愛的小木屋，賣著漂亮的耶誕裝飾、玩具和香甜點心，氣氛超級歡樂。\n市集裡最受大人歡迎的飲品，就是加入香料與水果一起煮的「熱紅酒」（Glühwein），喝起來暖呼呼的，能趕走冬天的寒冷；小朋友則可以吃甜甜的點心、逛市集，開心迎接聖誕節喔！'
-                    },
-                    {
-                        id: 'pass_zh_5',
-                        icon: '❄️',
-                        title: '十三位怪怪小伙下山啦！冰島的神奇聖誕節',
-                        content: '小朋友，你知道冰島的聖誕節竟然長達二十六天嗎？從十二月十二日一直到一月六日，整整快一個月都超熱鬧！\n在這段神奇的日子裡，會有十三個造型怪異又愛惡作劇的「尤爾小伙」（Yule Lads）輪流從山上走下來拜訪大家。如果你是聽話懂事的乖小孩，晚上睡覺時就會開心地收到甜甜的糖果；但要是太調皮、不乖乖聽話，鞋子裡可會出現一顆「爛馬鈴薯」當作小提醒喔！\n想要收到糖果還是爛馬鈴薯呢？趕快乖乖表現，一起迎接冰島有趣的聖誕節吧！'
-                    },
-                    {
-                        id: 'pass_zh_6',
-                        icon: '🇬🇧',
-                        title: '槲寄生下的幸福約定與冬日蛋奶酒',
-                        content: '小朋友，你知道英國人在過聖誕節時，有哪些有趣又溫暖的傳統習俗嗎？\n在英國，大家喜歡在屋子裡掛一串綠色的「槲寄生」。人們相信只要站在槲寄生下輕輕親吻，就能獲得滿滿的幸福與好運喔！\n此外，在冷颼颼的冬天裡，英國人還會喝一種特別的傳統飲品，叫作「蛋奶酒」（Eggnog）。它是用牛奶、奶油和雞蛋調出來的香濃飲品，傳統上還會加一點基酒提味（不過小朋友喝無酒精版本才健康喔！），喝起來甜甜又暖暖的，非常適合在聖誕節和家人一起分享呢！'
-                    },
-                    {
-                        id: 'pass_zh_7',
-                        icon: '🏄',
-                        title: '穿短袖去海灘！澳洲六隻白袋鼠拉雪橇',
-                        content: '小朋友，當我們在冷颼颼的冬天穿厚外套過聖誕節時，澳洲卻是熱烘烘的夏天喔！\n因為澳洲位在南半球，十二月正是陽光燦爛的炎熱夏天。當地的大小朋友會穿上輕便的短袖與夾腳拖，跑到海灘開派對、玩水踏浪，還會和家人一起在海邊烤肉，氣氛超歡樂！\n更神奇的是，據說澳洲的聖誕老公公不是坐馴鹿雪橇，而是搭乘由「六隻白色公袋鼠」拉的雪橇來送禮物！跳跳跳地穿過陽光沙灘，是不是既酷炫又可愛呢？'
-                    },
-                    {
-                        id: 'pass_zh_8',
-                        icon: '🕸️',
-                        title: '烏克蘭：聖誕樹上的亮晶晶蜘蛛網！',
-                        content: '小朋友，如果聖誕樹上掛滿亮晶晶的「蜘蛛網」，你會不會嚇一跳呢？在烏克蘭，這可是超特別又受歡迎的聖誕節傳統喔！\n這個習俗來自一個溫馨的傳說：很久以前，有一個貧窮的單親家庭連買聖誕樹裝飾的錢都沒有，屋子裡的小蜘蛛知道了，便悄悄在樹上織出漂亮的網。當清晨的第一道陽光照進來時，蜘蛛網竟然變成了閃閃發光的銀線與金線，讓全家人都驚喜萬分！\n從此以後，烏克蘭人會在聖誕樹上掛蜘蛛網飾品，相信這能為新的一年帶來滿滿的好運喔！'
-                    }
-                ],
-                en: [
-                    {
-                        id: 'pass_en_1',
-                        icon: '🇯🇵',
-                        title: 'Why Does Japan Eat KFC for Christmas?',
-                        content: 'Most families dig into a roast turkey on Christmas, right? Well, in Japan, people line up for buckets of crispy KFC! How did this tasty tradition get its start?\nBack in 1974, people from other countries living in Japan missed their holiday turkey, so they grabbed fried chicken instead. KFC had a bright idea and ran an ad that said, "Kentucky for Christmas!" It took off right away, turning fried chicken into Japan’s ultimate holiday feast!'
-                    },
-                    {
-                        id: 'pass_en_2',
-                        icon: '🇫🇷',
-                        title: 'Why Do People in France Eat a "Log" for Christmas?',
-                        content: 'In France, families wrap up Christmas dinner with a sweet treat shaped just like a tree trunk—a Yule log cake! How did a piece of wood inspire a dessert?\nWay back when, French families burned a giant log in their fireplace on Christmas Eve for good luck, even splashing wine on it for a great grape harvest. When modern homes stopped having fireplaces, clever bakers whipped up a yummy cake version instead—letting everyone gobble up all that good luck!'
-                    },
-                    {
-                        id: 'pass_en_3',
-                        icon: '🇨🇦',
-                        title: 'Letters to Santa at H0H 0H0! (Canada)',
-                        content: 'Would you like to send your Christmas wishes all the way to Santa at the North Pole? In Canada, kids really do it every holiday season!\nBefore Christmas, kids in Canada write down their wishes, draw pictures, or share secret thoughts on letters addressed to North Pole, H0H 0H0. Say that postal code out loud—it sounds just like Santa’s jolly laugh, "Ho, ho, ho!"\nThe best part is that kind volunteers and postal workers help open the letters and write back for free before December 16, so every kid gets a warm, exciting surprise in the mail!'
-                    },
-                    {
-                        id: 'pass_en_4',
-                        icon: '🇩🇪',
-                        title: 'No Santa in Germany? Meet the Golden Gift Angel!',
-                        content: 'Guess who brings Christmas gifts in Germany? Sometimes it’s not Santa at all!\nIn many German traditions, a bright Christkind—a gift-bringer dressed in white with shining golden hair—delivers presents on Christmas Eve. Germany is also where bustling Christmas markets got their start! Every winter, town squares fill up with cute wooden stalls selling ornaments, toys, and sweet treats.\nAdults love sipping warm spiced wine called Glühwein to stay toasty, while kids munch on sweet snacks and soak up the festive cheer!'
-                    },
-                    {
-                        id: 'pass_en_5',
-                        icon: '❄️',
-                        title: 'Candy or a Stinky Potato? Iceland’s 26-Day Christmas!',
-                        content: 'Christmas in Iceland lasts twenty-six whole days, from December 12 to January 6! During this season, thirteen quirky, prank-loving Yule Lads visit from the mountains one by one.\nBehave well, and you’ll wake up to sweet candy; act up, and you might find a rotten potato in your shoe instead! Better mind your manners!'
-                    },
-                    {
-                        id: 'pass_en_6',
-                        icon: '🇬🇧',
-                        title: 'Mistletoe Kisses & Warm Eggnog in the UK',
-                        content: 'In the United Kingdom, families hang bright green mistletoe indoors during the holidays. People believe that sharing a sweet kiss underneath it brings good luck and happiness!\nOn chilly winter nights, Brits also enjoy a creamy traditional drink called eggnog, made with milk, cream, and eggs. Kids sip the warm, sweet kid-friendly version while celebrating cozy holiday moments with family!'
-                    },
-                    {
-                        id: 'pass_en_7',
-                        icon: '🏄',
-                        title: 'Flip-Flops and Six White Boomers! A Sunny Aussie Christmas',
-                        content: 'While many people bundle up in heavy coats for Christmas, Australia celebrates right in the middle of sunny summer!\nDown Under, families wear T-shirts and flip-flops, head to the beach, and enjoy fun seaside BBQs. Even better, legend says Aussie Santa doesn’t ride behind reindeer—his sleigh is pulled by "Six White Boomers," six giant white kangaroos bounding across the warm sand!'
-                    },
-                    {
-                        id: 'pass_en_8',
-                        icon: '🕸️',
-                        title: 'Spiderwebs on the Christmas Tree? Ukraine’s Sparkling Tradition!',
-                        content: 'Would you do a double take if you saw shiny spiderwebs all over a Christmas tree? In Ukraine, that’s a super special—and lucky—holiday tradition!\nLong ago, a poor family couldn’t afford any ornaments for their tree. Spiders living in the house spun delicate webs across the branches in secret. When morning sunlight hit them, the webs turned into gleaming threads of silver and gold!\nEver since, Ukrainians hang spiderweb ornaments on their trees for good luck all year long.'
-                    }
-                ]
-            }
-        };
+        function createEmptyStoriesTemplate() {
+            const triviaIcons = ['🎅', '🦌', '🎀', '🎄', '🎨', '📅', '🍗', '✉️'];
+            const passportIcons = ['🇯🇵', '🇫🇷', '🇨🇦', '🇩🇪', '❄️', '🇬🇧', '🏄', '🕸️'];
+            const buildList = (prefix, icons, lang) => icons.map((icon, idx) => ({
+                id: `${prefix}_${lang}_${idx + 1}`,
+                icon,
+                title: lang === 'zh'
+                    ? `故事 #${idx + 1}（載入中，請確認 GitHub 已上傳 zhuwei_stories_backup.json）`
+                    : `Story #${idx + 1} (Loading from zhuwei_stories_backup.json...)`,
+                content: lang === 'zh'
+                    ? '尚未載入故事內容。請確認 GitHub 專案根目錄已上傳 zhuwei_stories_backup.json，或至「⚙️ 設定」匯入 JSON 備份檔。'
+                    : 'Story content not loaded yet. Please ensure zhuwei_stories_backup.json is uploaded to GitHub, or import it via Settings.'
+            }));
 
-        const STORIES_DATA = JSON.parse(JSON.stringify(DEFAULT_STORIES_DATA));
+            return {
+                trivia: {
+                    zh: buildList('trivia', triviaIcons, 'zh'),
+                    en: buildList('trivia', triviaIcons, 'en')
+                },
+                passport: {
+                    zh: buildList('pass', passportIcons, 'zh'),
+                    en: buildList('pass', passportIcons, 'en')
+                }
+            };
+        }
+
+        const STORIES_DATA = createEmptyStoriesTemplate();
 
         // ==========================================
         // 1.2 智慧小圖示配對函式
@@ -753,7 +577,7 @@
         }
 
         // ==========================================
-        // 1.5 本機故事自動記憶與備份機制 (localStorage)
+        // 1.5 本機故事自動記憶與 GitHub JSON 備份同步機制
         // ==========================================
         const STORIES_STORAGE_KEY = 'zhuwei_christmas_stories_v3';
 
@@ -766,10 +590,10 @@
                     if (!Array.isArray(sourceData[cat][lang])) return;
                     sourceData[cat][lang].forEach((item, idx) => {
                         if (STORIES_DATA[cat][lang][idx] && item) {
-                            if (item.title && !item.title.includes('請點微調字幕') && !item.title.includes('Click Edit')) {
+                            if (item.title) {
                                 STORIES_DATA[cat][lang][idx].title = item.title;
                             }
-                            if (item.content && !item.content.includes('請點擊右上角') && !item.content.includes('Click the Edit button')) {
+                            if (item.content) {
                                 STORIES_DATA[cat][lang][idx].content = item.content;
                             }
                             if (item.icon) STORIES_DATA[cat][lang][idx].icon = item.icon;
@@ -800,17 +624,49 @@
             }
         }
 
-        function resetToBuiltInStories() {
+        // 自動或手動抓取 GitHub 同目錄下的 zhuwei_stories_backup.json 備份檔
+        async function restoreFromGithubJson(isManual = false) {
+            try {
+                const res = await fetch(`zhuwei_stories_backup.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) {
+                    if (isManual) {
+                        showToast('找不到 GitHub 上的 zhuwei_stories_backup.json 檔案！', '⚠️');
+                    }
+                    return false;
+                }
+                const json = await res.json();
+                if (mergeStoriesData(json)) {
+                    refreshAllStoryIcons();
+                    saveStoriesToStorage();
+                    renderCardsGrid();
+                    renderAudioStatusList();
+                    if (!document.getElementById('view-player').classList.contains('hidden')) {
+                        openStoryPlayer(currentStoryIndex);
+                    }
+                    if (isManual) {
+                        showToast('已從 GitHub 成功抓取 zhuwei_stories_backup.json 並復原！', '🔄');
+                    }
+                    return true;
+                }
+            } catch (err) {
+                if (isManual) {
+                    showToast('讀取 GitHub JSON 備份檔失敗（請確認已上傳至 GitHub 同層級目錄）', '⚠️');
+                }
+            }
+            return false;
+        }
+
+        async function clearStoriesCache() {
             try { localStorage.removeItem(STORIES_STORAGE_KEY); } catch (e) {}
-            const fresh = JSON.parse(JSON.stringify(DEFAULT_STORIES_DATA));
-            mergeStoriesData(fresh);
-            refreshAllStoryIcons();
+            const emptyTemplate = createEmptyStoriesTemplate();
+            mergeStoriesData(emptyTemplate);
+            const synced = await restoreFromGithubJson(false);
             renderCardsGrid();
             renderAudioStatusList();
             if (!document.getElementById('view-player').classList.contains('hidden')) {
                 openStoryPlayer(currentStoryIndex);
             }
-            showToast('已恢復為內建完整 32 篇雙語故事內容！', '🔄');
+            showToast(synced ? '已清除舊快取並重新從 GitHub 載入最新 JSON！' : '已清除本機故事快取！', '🗑️');
         }
 
         function exportStoriesJson() {
@@ -1085,9 +941,9 @@
             const fontCount = Object.keys(uploadedFontNames).length;
 
             summaryEl.innerHTML = `
-                <span class="bg-emerald-100 text-emerald-900 px-3 py-1 rounded-full border border-emerald-300">🎙️ 已記憶故事音檔：${audioCount} / 32</span>
-                <span class="bg-amber-100 text-amber-950 px-3 py-1 rounded-full border border-amber-300">🎵 已記憶背景音樂：${bgmCount} / 3</span>
-                <span class="bg-sky-100 text-sky-900 px-3 py-1 rounded-full border border-sky-300">🔤 已記憶自訂字體：${fontCount}</span>
+                <span class="bg-emerald-100 text-emerald-900 px-3 py-1 rounded-full border border-emerald-300">🎙️ 本機快取故事音檔：${audioCount} / 32</span>
+                <span class="bg-amber-100 text-amber-950 px-3 py-1 rounded-full border border-amber-300">🎵 本機快取背景音樂：${bgmCount} / 3</span>
+                <span class="bg-sky-100 text-sky-900 px-3 py-1 rounded-full border border-sky-300">🔤 本機快取自訂字體：${fontCount}</span>
             `;
 
             const rows = [];
@@ -1102,8 +958,8 @@
                 STORIES_DATA[sec.cat][sec.lang].forEach((s, idx) => {
                     const hasCustom = Boolean(uploadedAudioMap[s.id]);
                     const statusBadge = hasCustom
-                        ? `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md font-bold">✅ 已綁定 (${uploadedFileNames[s.id] || s.id})</span>`
-                        : `<span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-md">🔊 內建自然語音朗讀</span>`;
+                        ? `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md font-bold">✅ 本機已綁定 (${uploadedFileNames[s.id] || s.id})</span>`
+                        : `<span class="bg-sky-50 text-sky-700 border border-sky-200 px-2 py-0.5 rounded-md">☁️ GitHub audio/${s.id}.mp3（無則自然語音）</span>`;
                     rows.push(`
                         <div class="flex items-center justify-between gap-2 bg-gray-50 hover:bg-amber-50/60 px-3 py-2 rounded-xl border border-gray-200">
                             <div class="truncate">
@@ -1122,7 +978,7 @@
         }
 
         // ==========================================
-        // 2. 背景音樂引擎（支援上傳真實 BGM 音檔 + 內建聖誕旋律合成器備援）
+        // 2. 背景音樂引擎（優先讀取上傳/GitHub BGM 音檔 + 內建聖誕旋律合成器備援）
         // ==========================================
         let currentBgmMode = 'mute';
         let bgmVolume = 0.35;
@@ -1794,12 +1650,13 @@
             }
         }
 
-        window.addEventListener('DOMContentLoaded', function() {
+        window.addEventListener('DOMContentLoaded', async function() {
             setFontSizeMode('sm', true);
             createSnowflakes();
             loadAllCachedAudioFromDB();
             refreshAllStoryIcons();
-            saveStoriesToStorage();
+            // 啟動時自動抓取 GitHub 專案中的 zhuwei_stories_backup.json 載入完整故事內容
+            await restoreFromGithubJson(false);
         });
     </script>
 </body>
