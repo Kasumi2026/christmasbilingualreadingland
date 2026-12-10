@@ -159,18 +159,18 @@
 
     <!-- 頂部導覽與背景音樂控制列 -->
     <header class="relative z-20 w-full max-w-6xl mx-auto px-4 pt-4 pb-2 flex flex-col lg:flex-row items-center justify-between gap-3">
-        <!-- 學校與主題標誌（直版兩行顯示，橫版 md 以上同一行並排顯示，左聖誕樹、右聖誕花圈） -->
-        <div onclick="showSection('view-home')" class="cursor-pointer flex items-center justify-center gap-3 sm:gap-4 bg-white/10 hover:bg-white/15 transition backdrop-blur-md px-4 sm:px-5 py-2.5 rounded-2xl border border-white/20 shadow-lg w-full lg:w-auto">
+        <!-- 學校與主題標誌（直版兩行顯示，橫版 md 以上同一行並排顯示，左聖誕樹、右聖誕花圈，標題文字強制不折行） -->
+        <div onclick="showSection('view-home')" class="cursor-pointer flex items-center justify-center gap-2.5 sm:gap-4 bg-white/10 hover:bg-white/15 transition backdrop-blur-md px-3.5 sm:px-5 py-2.5 rounded-2xl border border-white/20 shadow-lg w-full lg:w-auto shrink-0">
             <span class="text-3xl sm:text-4xl shrink-0 drop-shadow" aria-hidden="true">🎄</span>
-            <div class="flex flex-col md:flex-row items-center justify-center text-center leading-tight gap-1.5 md:gap-3">
-                <div>
-                    <h1 class="text-white font-black text-base sm:text-lg tracking-wider">竹圍國小</h1>
-                    <p class="text-emerald-200 text-[11px] sm:text-xs font-en font-semibold">Zhuwei Elementary School</p>
+            <div class="flex flex-col md:flex-row items-center justify-center text-center leading-tight gap-1.5 md:gap-3 shrink-0">
+                <div class="shrink-0">
+                    <h1 class="text-white font-black text-base sm:text-lg tracking-wider whitespace-nowrap">竹圍國小</h1>
+                    <p class="text-emerald-200 text-[11px] sm:text-xs font-en font-semibold whitespace-nowrap">Zhuwei Elementary School</p>
                 </div>
-                <span class="hidden md:inline-block text-amber-300/80 font-black text-xl select-none" aria-hidden="true">｜</span>
-                <div class="pt-1 md:pt-0 border-t border-white/15 md:border-t-0">
-                    <p class="text-amber-300 font-black text-sm sm:text-base tracking-wide">雙語聖誕故事樂園</p>
-                    <p class="text-amber-200/90 text-[11px] sm:text-xs font-en">Bilingual Christmas Stories</p>
+                <span class="hidden md:inline-block text-amber-300/80 font-black text-xl select-none shrink-0" aria-hidden="true">｜</span>
+                <div class="pt-1 md:pt-0 border-t border-white/15 md:border-t-0 shrink-0">
+                    <p class="text-amber-300 font-black text-sm sm:text-base tracking-wide whitespace-nowrap">雙語聖誕故事樂園</p>
+                    <p class="text-amber-200/90 text-[11px] sm:text-xs font-en whitespace-nowrap">Bilingual Christmas Stories</p>
                 </div>
             </div>
             <!-- 精緻聖誕花圈 SVG 圖示（跨裝置皆能清晰呈現） -->
